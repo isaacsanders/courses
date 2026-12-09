@@ -1,0 +1,1631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fixed Income Analytics Refresher</title>
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+/* Layout: a desk-manual — sticky syllabus rail on the left, one readable column of prose with labs that break slightly wider. */
+:root {
+  --bg: #f2f4f6; --surface: #ffffff; --sunk: #e7ebef; --ink: #15202b; --muted: #55626f; --line: #d3dae1;
+  --accent: #1f4e8c; --accent-soft: #dfe8f4; --ok: #1d7a55; --ok-soft: #dcf0e6; --warn: #a35a00; --warn-soft: #f8ead6; --bad: #b3261e; --bad-soft: #f7e0de;
+  --s1: #1f4e8c; --s2: #c2571a; --s3: #2a8a73; --std: #1f4e8c; --deskc: #2a8a73; --beyondc: #7a4fa0;
+  --f-display: "IBM Plex Sans Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --f-body: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --rail: 268px; --col: 760px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f151b; --surface: #161e26; --sunk: #1d2731; --ink: #e3e9ef; --muted: #98a6b4; --line: #2b3843;
+  --accent: #8ab4f0; --accent-soft: #1e2e44; --ok: #6fcf9e; --ok-soft: #153328; --warn: #f0b264; --warn-soft: #3a2a14; --bad: #f2938a; --bad-soft: #3b1e1c;
+  --s1: #8ab4f0; --s2: #f0965e; --s3: #63c7ad; --std: #8ab4f0; --deskc: #63c7ad; --beyondc: #c4a2e8; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0f151b; --surface: #161e26; --sunk: #1d2731; --ink: #e3e9ef; --muted: #98a6b4; --line: #2b3843;
+  --accent: #8ab4f0; --accent-soft: #1e2e44; --ok: #6fcf9e; --ok-soft: #153328; --warn: #f0b264; --warn-soft: #3a2a14; --bad: #f2938a; --bad-soft: #3b1e1c;
+  --s1: #8ab4f0; --s2: #f0965e; --s3: #63c7ad; --std: #8ab4f0; --deskc: #63c7ad; --beyondc: #c4a2e8; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font: 16px/1.62 var(--f-body); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface); }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+.shell { display: grid; grid-template-columns: var(--rail) minmax(0, 1fr); min-height: 100vh; }
+.rail { position: sticky; top: env(safe-area-inset-top, 0px); height: calc(100vh - env(safe-area-inset-top, 0px)); overflow-y: auto; background: var(--surface); border-right: 1px solid var(--line); padding: 22px 14px 20px max(16px, env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; gap: 16px; }
+.brand { font-family: var(--f-display); font-weight: 700; font-size: 1.22rem; line-height: 1.15; letter-spacing: 0.005em; margin: 0; }
+.brand small { display: block; font-family: var(--f-mono); font-weight: 400; font-size: 0.72rem; color: var(--muted); letter-spacing: 0.04em; margin-top: 6px; text-transform: uppercase; }
+.prog { display: grid; gap: 6px; }
+.prog-track { height: 6px; background: var(--sunk); border-radius: 3px; overflow: hidden; }
+#prog-bar { height: 100%; width: 0; background: var(--accent); transition: width .3s; }
+#prog-txt { font: 0.78rem var(--f-mono); color: var(--muted); }
+#rail-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+#rail-list a { display: grid; grid-template-columns: 28px 1fr 16px; align-items: center; gap: 6px; padding: 7px 8px; border-radius: 6px; color: var(--ink); text-decoration: none; font-size: 0.92rem; }
+#rail-list a:hover { background: var(--sunk); }
+#rail-list a.on { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.rn { font: 0.76rem var(--f-mono); color: var(--muted); text-align: right; }
+#rail-list a.on .rn { color: var(--accent); }
+.rt { color: var(--ok); font-size: 0.85rem; }
+.rail-foot { margin-top: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+.btn { font: 600 0.86rem var(--f-body); padding: 8px 14px; border-radius: 6px; border: 1px solid var(--accent); background: var(--accent); color: var(--surface); cursor: pointer; }
+.btn.ghost, .btn-small { background: transparent; color: var(--ink); border-color: var(--line); }
+.btn-small { font: 500 0.78rem var(--f-body); padding: 6px 10px; border-radius: 6px; border: 1px solid var(--line); cursor: pointer; }
+.btn-small.armed { border-color: var(--bad); color: var(--bad); }
+.topbar { display: none; }
+main#main { padding-block: 40px 80px; padding-left: max(28px, env(safe-area-inset-left, 0px)); padding-right: max(28px, env(safe-area-inset-right, 0px)); min-width: 0; }
+main#main > * { max-width: var(--col); margin-left: auto; margin-right: auto; }
+.mod-head { margin-bottom: 18px; }
+.eyebrow { font: 500 0.76rem var(--f-mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0 0 6px; }
+h2 { font: 700 clamp(1.7rem, 3.4vw, 2.35rem)/1.12 var(--f-display); margin: 0; text-wrap: balance; letter-spacing: -0.005em; }
+.prose h3 { font: 600 1.28rem/1.25 var(--f-display); margin: 34px 0 8px; text-wrap: balance; }
+.quiz h3 { font: 600 1.28rem/1.25 var(--f-display); margin: 40px 0 12px; }
+.prose p, .prose li { max-width: 68ch; }
+.prose ul, .prose ol { padding-left: 1.25em; }
+.prose li { margin: 4px 0; }
+.prose sub, .prose sup { font-size: 0.72em; }
+.eq { font-family: var(--f-mono); font-size: 0.95rem; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; margin: 14px 0; overflow-x: auto; white-space: nowrap; line-height: 2.1; }
+.frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; margin: 0 2px; line-height: 1.25; }
+.frac > span:first-child { border-bottom: 1px solid currentColor; padding: 0 3px 1px; }
+.frac > span:last-child { padding: 1px 3px 0; }
+.obj { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; margin: 0 0 20px; }
+.obj b { font: 600 0.76rem var(--f-mono); text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); }
+.obj ul { margin: 6px 0 0; }
+.co { border-left: 3px solid var(--std); background: var(--surface); padding: 10px 16px; margin: 18px 0; border-radius: 0 8px 8px 0; }
+.co > b { display: block; font: 600 0.74rem var(--f-mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--std); margin-bottom: 2px; }
+.co p { margin: 6px 0; }
+.co-desk { border-left-color: var(--deskc); } .co-desk > b { color: var(--deskc); }
+.co-beyond { border-left-color: var(--beyondc); } .co-beyond > b { color: var(--beyondc); }
+.legend-list { list-style: none; padding: 0 !important; }
+.tag { display: inline-block; font: 600 0.7rem var(--f-mono); text-transform: uppercase; letter-spacing: 0.06em; padding: 2px 7px; border-radius: 4px; margin-right: 6px; border: 1px solid currentColor; }
+.tag-std { color: var(--std); } .tag-desk { color: var(--deskc); } .tag-beyond { color: var(--beyondc); }
+.tbl-wrap { overflow-x: auto; margin: 12px 0; }
+.tbl { border-collapse: collapse; width: 100%; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.tbl th, .tbl td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.tbl th { font: 600 0.74rem var(--f-mono); text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+.tbl.compact td, .tbl.compact th { padding: 5px 8px; font-size: 0.82rem; white-space: nowrap; }
+.tbl tr.hi td { background: var(--accent-soft); font-weight: 600; }
+pre.flow, pre.code { font: 0.8rem/1.5 var(--f-mono); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px; overflow-x: auto; }
+.qa { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; margin: 8px 0; }
+.qa summary { cursor: pointer; padding: 11px 14px; font-weight: 600; }
+.qa > div { padding: 0 14px 6px; border-top: 1px solid var(--line); }
+.steps li { margin: 5px 0; }
+.gloss dt { font-weight: 600; margin-top: 10px; } .gloss dd { margin: 2px 0 0 0; color: var(--muted); }
+/* labs */
+.lab { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; margin: 22px 0 8px; max-width: calc(var(--col) + 80px) !important; box-shadow: 0 1px 0 var(--line); }
+.lab-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; }
+.lab-head h4 { margin: 0; font: 600 1.08rem/1.25 var(--f-display); }
+.lab-tag { font: 600 0.68rem var(--f-mono); text-transform: uppercase; letter-spacing: 0.1em; color: var(--surface); background: var(--accent); padding: 2px 7px; border-radius: 4px; }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 12px; }
+.presets-label { font: 0.72rem var(--f-mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-right: 4px; }
+.chip { font: 500 0.8rem var(--f-body); border: 1px solid var(--line); background: var(--bg); color: var(--ink); padding: 5px 10px; border-radius: 999px; cursor: pointer; }
+.chip:hover { border-color: var(--accent); }
+.chip.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.chip-warn { border-style: dashed; border-color: var(--warn); }
+.controls { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px 12px; margin-bottom: 12px; }
+.controls .controls, .controls .quotes, .controls .basket { grid-column: 1 / -1; }
+.quotes { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
+.basket { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.fld { display: grid; gap: 3px; font-size: 0.78rem; color: var(--muted); min-width: 0; }
+.fld span { font-family: var(--f-mono); font-size: 0.72rem; }
+.fld input, .fld select { font: 0.92rem var(--f-mono); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; width: 100%; min-width: 0; }
+.fld-range { grid-column: span 2; }
+.fld-range input { padding: 0; accent-color: var(--accent); }
+.fld output { color: var(--ink); font-weight: 500; }
+.stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin-bottom: 12px; }
+.stats:empty { display: none; }
+.stats > .tbl-wrap { grid-column: 1 / -1; background: var(--surface); margin: 0; }
+.stat { background: var(--surface); box-shadow: 1px 0 0 var(--line), 0 1px 0 var(--line); padding: 8px 10px; display: grid; gap: 1px; min-width: 0; }
+.stat .k { font: 0.7rem var(--f-mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.stat .v { font: 500 0.95rem var(--f-mono); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.stat.warn .v { color: var(--warn); }
+.chart-wrap { overflow-x: auto; }
+svg.chart { width: 100%; height: auto; display: block; min-width: 340px; }
+svg .grid { stroke: var(--line); stroke-width: 1; }
+svg .axis { stroke: var(--muted); stroke-width: 1; } svg .axis.zero { stroke-dasharray: 3 3; }
+svg .vline { stroke: var(--muted); stroke-dasharray: 2 4; }
+svg .tick { fill: var(--muted); font: 11px var(--f-mono); } svg .tick.val { fill: var(--ink); font-size: 10px; }
+svg .alabel { fill: var(--muted); font: 11px var(--f-body); }
+svg .ln { fill: none; stroke-width: 2.2; stroke-linejoin: round; } svg .ln.dash { stroke-dasharray: 6 4; stroke-width: 1.8; }
+svg .ln.s1 { stroke: var(--s1); } svg .ln.s2 { stroke: var(--s2); } svg .ln.s3 { stroke: var(--s3); }
+svg .dot.s1, svg .pt.s1 { fill: var(--s1); } svg .dot.s2 { fill: var(--s2); } svg .dot.s3 { fill: var(--s3); }
+svg .pt { stroke: var(--surface); stroke-width: 2; }
+svg .bar.pos { fill: var(--s1); } svg .bar.neg { fill: var(--s2); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
+.lg { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 16px; height: 3px; display: inline-block; border-radius: 2px; }
+.sw.s1 { background: var(--s1); } .sw.s2 { background: var(--s2); } .sw.s3 { background: var(--s3); }
+.sw.swdot { width: 8px; height: 8px; border-radius: 50%; }
+.small { font-size: 0.82rem; color: var(--muted); margin: 10px 0 4px; }
+.callout-inline { background: var(--warn-soft); color: var(--ink); padding: 12px 14px; border-radius: 8px; font-size: 0.9rem; }
+.try { border: 1px dashed var(--line); border-radius: 8px; padding: 8px 16px; font-size: 0.9rem; margin: 0 0 22px; }
+.try b { font: 600 0.72rem var(--f-mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--warn); }
+.try ul { margin: 4px 0; }
+/* quiz */
+.q { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin: 10px 0; }
+.q.answered { border-color: color-mix(in srgb, var(--ok) 40%, var(--line)); }
+.q-head { display: flex; gap: 10px; align-items: baseline; }
+.q-n { font: 600 0.74rem var(--f-mono); color: var(--accent); flex: none; }
+.q-text { margin: 0 0 10px; font-weight: 500; }
+.opts { display: grid; gap: 6px; }
+.opt { display: flex; gap: 10px; align-items: flex-start; padding: 7px 10px; border: 1px solid var(--line); border-radius: 7px; cursor: pointer; background: var(--bg); }
+.opt:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.opt input { margin-top: 5px; accent-color: var(--accent); }
+.q-num { display: flex; align-items: center; gap: 8px; }
+.q-num input { font: 0.95rem var(--f-mono); padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); width: 220px; max-width: 100%; }
+.unit { font: 0.8rem var(--f-mono); color: var(--muted); }
+.q-actions { display: flex; gap: 8px; margin-top: 10px; }
+.fb { margin-top: 10px; font-size: 0.9rem; border-radius: 7px; }
+.fb:empty { display: none; }
+.fb.ok, .fb.bad, .fb.shown, .fb.warn { padding: 9px 12px; }
+.fb.ok { background: var(--ok-soft); } .fb.ok b { color: var(--ok); }
+.fb.bad { background: var(--bad-soft); color: var(--ink); }
+.fb.warn { background: var(--warn-soft); }
+.fb.shown { background: var(--sunk); }
+.pager { display: flex; justify-content: space-between; gap: 12px; margin-top: 48px !important; }
+.pager a { text-decoration: none; border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 10px 14px; display: grid; font-weight: 600; color: var(--ink); min-width: 0; }
+.pager a small { font: 0.7rem var(--f-mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 400; }
+.pager .next { text-align: right; margin-left: auto; }
+#toast { position: fixed; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 9px 16px; border-radius: 8px; font-size: 0.88rem; z-index: 50; }
+#scrim { display: none; }
+@media (max-width: 960px) {
+  .shell { grid-template-columns: minmax(0, 1fr); }
+  .topbar { display: flex; position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; align-items: center; justify-content: space-between; gap: 10px; background: var(--surface); border-bottom: 1px solid var(--line); padding-block: 10px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .topbar b { font: 700 1rem var(--f-display); }
+  .rail { position: fixed; z-index: 40; left: 0; top: 0; bottom: 0; height: 100%; width: min(300px, 86vw); transform: translateX(-102%); transition: transform .22s; padding-top: calc(22px + env(safe-area-inset-top, 0px)); }
+  body.menu-open .rail { transform: none; }
+  body.menu-open #scrim { display: block; position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 30; }
+  main#main { padding-block: 24px 60px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .lab { padding: 14px; }
+  .fld-range { grid-column: 1 / -1; }
+}
+@media (max-width: 480px) { .basket { grid-template-columns: repeat(3, minmax(0, 1fr)); } .controls { grid-template-columns: repeat(2, minmax(0, 1fr)); } .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+<div class="topbar"><button id="menu" class="btn-small" type="button" aria-label="Open syllabus">Syllabus</button><b>Fixed Income Refresher</b><span></span></div>
+<div id="scrim"></div>
+<div class="shell">
+  <aside class="rail" aria-label="Syllabus">
+    <p class="brand">Fixed Income Analytics<small>Refresher for rates and quant-dev interviews</small></p>
+    <div class="prog"><div class="prog-track"><div id="prog-bar"></div></div><span id="prog-txt"></span></div>
+    <ol id="rail-list"></ol>
+    <div class="rail-foot"><button id="theme" class="btn-small" type="button">Light / dark</button><button id="reset" class="btn-small" type="button">Reset progress</button></div>
+  </aside>
+  <main id="main" tabindex="-1"></main>
+</div>
+<div id="toast" role="status" hidden></div>
+<script>
+/* Fixed income analytics library. Pure functions, no DOM. Runs in browser and Node. */
+(function (root) {
+  const L = {};
+
+  // ---------- numerics ----------
+  function erfc(x) {
+    const z = Math.abs(x), t = 1 / (1 + 0.5 * z);
+    const r = t * Math.exp(-z * z - 1.26551223 + t * (1.00002368 + t * (0.37409196 + t * (0.09678418 +
+      t * (-0.18628806 + t * (0.27886807 + t * (-1.13520398 + t * (1.48851587 + t * (-0.82215223 + t * 0.17087277)))))))));
+    return x >= 0 ? r : 2 - r;
+  }
+  L.ncdf = x => 0.5 * erfc(-x / Math.SQRT2);
+  L.npdf = x => Math.exp(-0.5 * x * x) / Math.sqrt(2 * Math.PI);
+
+  // Bisection on an interval that brackets a root. Robust; we do not need speed here.
+  L.solve = function (f, lo, hi, tol = 1e-12, maxIt = 300) {
+    let flo = f(lo), fhi = f(hi);
+    if (flo === 0) return lo; if (fhi === 0) return hi;
+    if (flo * fhi > 0) return NaN;
+    for (let i = 0; i < maxIt; i++) {
+      const mid = 0.5 * (lo + hi), fm = f(mid);
+      if (fm === 0 || (hi - lo) / 2 < tol) return mid;
+      if (fm * flo < 0) { hi = mid; fhi = fm; } else { lo = mid; flo = fm; }
+    }
+    return 0.5 * (lo + hi);
+  };
+
+  // ---------- dates and day counts ----------
+  L.parseDate = s => { const [y, m, d] = s.split('-').map(Number); return { y, m, d }; };
+  L.fmtDate = o => `${o.y}-${String(o.m).padStart(2, '0')}-${String(o.d).padStart(2, '0')}`;
+  const serial = o => Date.UTC(o.y, o.m - 1, o.d) / 86400000;
+  const fromSerial = n => { const dt = new Date(n * 86400000); return { y: dt.getUTCFullYear(), m: dt.getUTCMonth() + 1, d: dt.getUTCDate() }; };
+  L.daysBetween = (a, b) => serial(b) - serial(a);
+  L.isLeap = y => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+  L.weekday = o => new Date(Date.UTC(o.y, o.m - 1, o.d)).getUTCDay(); // 0 Sun .. 6 Sat
+  L.addMonths = function (o, n) {
+    let m = o.m - 1 + n, y = o.y + Math.floor(m / 12); m = ((m % 12) + 12) % 12;
+    const dim = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+    return { y, m: m + 1, d: Math.min(o.d, dim) };
+  };
+  L.addDays = (o, n) => fromSerial(serial(o) + n);
+
+  L.dayCounts = {
+    'ACT/360': (a, b) => ({ num: L.daysBetween(a, b), den: 360 }),
+    'ACT/365F': (a, b) => ({ num: L.daysBetween(a, b), den: 365 }),
+    '30/360 US': (a, b) => {
+      let d1 = a.d, d2 = b.d;
+      if (d1 === 31) d1 = 30;
+      if (d2 === 31 && d1 >= 30) d2 = 30;
+      return { num: 360 * (b.y - a.y) + 30 * (b.m - a.m) + (d2 - d1), den: 360 };
+    },
+    '30E/360': (a, b) => {
+      const d1 = Math.min(a.d, 30), d2 = Math.min(b.d, 30);
+      return { num: 360 * (b.y - a.y) + 30 * (b.m - a.m) + (d2 - d1), den: 360 };
+    },
+    'ACT/ACT ISDA': (a, b) => {
+      // split the period by calendar year; each piece divided by that year's length
+      let yf = 0;
+      for (let y = a.y; y <= b.y; y++) {
+        const s = y === a.y ? a : { y, m: 1, d: 1 };
+        const e = y === b.y ? b : { y: y + 1, m: 1, d: 1 };
+        yf += L.daysBetween(s, e) / (L.isLeap(y) ? 366 : 365);
+      }
+      return { num: L.daysBetween(a, b), den: L.daysBetween(a, b) / (yf || 1), yf };
+    }
+  };
+  L.yearFrac = function (conv, a, b) {
+    const r = L.dayCounts[conv](a, b);
+    return r.yf !== undefined ? r.yf : r.num / r.den;
+  };
+  // ACT/ACT ICMA accrued fraction within a coupon period
+  L.icmaFraction = (lastCpn, settle, nextCpn) => L.daysBetween(lastCpn, settle) / L.daysBetween(lastCpn, nextCpn);
+
+  // Business-day adjustment (weekends only; real systems add holiday calendars)
+  L.adjust = function (o, rule) {
+    const isBiz = x => { const w = L.weekday(x); return w !== 0 && w !== 6; };
+    if (rule === 'None' || isBiz(o)) return o;
+    const step = dir => { let x = o; while (!isBiz(x)) x = L.addDays(x, dir); return x; };
+    if (rule === 'F') return step(1);
+    if (rule === 'P') return step(-1);
+    if (rule === 'MF') { const f = step(1); return f.m === o.m ? f : step(-1); }
+    return o;
+  };
+
+  // ---------- bonds priced off their own yield ----------
+  // Bond with coupon c (decimal), frequency f, T years to maturity (may be fractional).
+  // Cashflow times follow the street convention: T, T-1/f, ... back to the first time > 0.
+  L.bondFlows = function (c, f, T, face = 100) {
+    const n = Math.max(1, Math.ceil(T * f - 1e-9));
+    const flows = [];
+    for (let k = 0; k < n; k++) {
+      const t = T - (n - 1 - k) / f;
+      flows.push({ t, cf: face * c / f + (k === n - 1 ? face : 0) });
+    }
+    return flows;
+  };
+  L.accrued = function (c, f, T, face = 100) {
+    const n = Math.ceil(T * f - 1e-9), w = (T - (n - 1) / f) * f; // w = fraction of period to next coupon
+    return face * c / f * (1 - w);
+  };
+  // dirty price from yield y (compounded f times a year)
+  L.dirtyFromYield = function (c, f, T, y, face = 100) {
+    return L.bondFlows(c, f, T, face).reduce((s, x) => s + x.cf / Math.pow(1 + y / f, f * x.t), 0);
+  };
+  L.cleanFromYield = (c, f, T, y, face = 100) => L.dirtyFromYield(c, f, T, y, face) - L.accrued(c, f, T, face);
+  L.ytmFromClean = function (c, f, T, clean, face = 100) {
+    return L.solve(y => L.cleanFromYield(c, f, T, y, face) - clean, -0.5 * f + 1e-6, 2);
+  };
+  L.bondRisk = function (c, f, T, y, face = 100) {
+    const P = L.dirtyFromYield(c, f, T, y, face);
+    const flows = L.bondFlows(c, f, T, face);
+    let mac = 0;
+    flows.forEach(x => { mac += x.t * x.cf / Math.pow(1 + y / f, f * x.t); });
+    mac /= P;
+    const mod = mac / (1 + y / f);
+    const h = 1e-4;
+    const Pu = L.dirtyFromYield(c, f, T, y + h, face), Pd = L.dirtyFromYield(c, f, T, y - h, face);
+    const conv = (Pu + Pd - 2 * P) / (P * h * h);
+    const dv01 = (Pd - Pu) / 2 * 1e-4 / h; // price change per 1bp, per 100 face
+    return { dirty: P, clean: P - L.accrued(c, f, T, face), accrued: L.accrued(c, f, T, face), mac, mod, conv, dv01 };
+  };
+
+  // ---------- discount curves ----------
+  // A curve is pillars {t[], d[]} with t[0]=0, d[0]=1, plus an interpolation method.
+  function makeCurve(ts, ds, method) {
+    const c = { t: ts.slice(), d: ds.slice(), method };
+    const n = ts.length;
+    c.df = function (t) {
+      if (t <= 0) return 1;
+      let i = 1; while (i < n - 1 && ts[i] < t) i++;
+      const t0 = ts[i - 1], t1 = ts[i], d0 = ds[i - 1], d1 = ds[i];
+      if (method === 'loglinear') {
+        // ln D linear: piecewise-flat instantaneous forwards; flat-forward extrapolation past the last pillar
+        const w = (t - t0) / (t1 - t0);
+        return Math.exp(Math.log(d0) * (1 - w) + Math.log(d1) * w);
+      }
+      if (method === 'linearzero') {
+        const z1 = -Math.log(d1) / t1;
+        if (i === 1) return Math.exp(-z1 * t);
+        if (t >= ts[n - 1]) return Math.exp(-(-Math.log(ds[n - 1]) / ts[n - 1]) * t);
+        const z0 = -Math.log(d0) / t0, w = (t - t0) / (t1 - t0);
+        return Math.exp(-(z0 * (1 - w) + z1 * w) * t);
+      }
+      if (method === 'lineardf') {
+        if (t >= ts[n - 1]) { const f = Math.log(d0 / d1) / (t1 - t0); return d1 * Math.exp(-f * (t - t1)); }
+        const w = (t - t0) / (t1 - t0); return d0 * (1 - w) + d1 * w;
+      }
+      throw new Error('unknown interpolation ' + method);
+    };
+    c.zero = t => (t <= 1e-9 ? c.zero(1e-4) : -Math.log(c.df(t)) / t); // continuously compounded
+    c.fwd = (t1, t2) => (c.df(t1) / c.df(t2) - 1) / (t2 - t1); // simple forward
+    c.instFwd = t => { const h = 1e-4; return (Math.log(c.df(Math.max(0, t - h))) - Math.log(c.df(t + h))) / (t + h - Math.max(0, t - h)); };
+    c.annuity = (start, end, freq = 1) => { let a = 0; for (let k = 1; k <= Math.round((end - start) * freq); k++) a += c.df(start + k / freq) / freq; return a; };
+    c.parRate = (start, end, freq = 1) => (c.df(start) - c.df(end)) / c.annuity(start, end, freq);
+    return c;
+  }
+  L.makeCurve = makeCurve;
+  L.flatCurve = (r, method = 'loglinear') => makeCurve([0, 50], [1, Math.exp(-r * 50)], method);
+
+  // Bootstrap from par swap rates. Simplified single-curve: annual fixed leg, year fraction 1.
+  // quotes: [{T, rate}] with integer T ascending. Each pillar's DF is solved so its swap reprices to par,
+  // with intermediate coupon DFs read off the chosen interpolation, which is why the method matters.
+  L.bootstrap = function (quotes, method = 'loglinear') {
+    const ts = [0], ds = [1];
+    quotes.forEach(q => {
+      const f = D => {
+        const c = makeCurve(ts.concat([q.T]), ds.concat([D]), method);
+        return q.rate * c.annuity(0, q.T) + c.df(q.T) - 1;
+      };
+      const D = L.solve(f, 1e-6, 3, 1e-15);
+      ts.push(q.T); ds.push(D);
+    });
+    const c = makeCurve(ts, ds, method);
+    c.quotes = quotes.map(q => ({ ...q }));
+    c.residuals = quotes.map(q => c.parRate(0, q.T) - q.rate);
+    return c;
+  };
+  L.bumpQuotes = (quotes, i, bp) => quotes.map((q, k) => (i === 'all' || k === i) ? { T: q.T, rate: q.rate + bp * 1e-4 } : { ...q });
+
+  // Curve with an added zero-rate shift s(t) (continuous comp.)
+  L.shiftCurve = function (base, shiftFn) {
+    const c = Object.assign({}, base);
+    c.df = t => base.df(t) * Math.exp(-shiftFn(t) * t);
+    c.zero = t => (t <= 1e-9 ? c.zero(1e-4) : -Math.log(c.df(t)) / t);
+    c.fwd = (t1, t2) => (c.df(t1) / c.df(t2) - 1) / (t2 - t1);
+    c.instFwd = t => { const h = 1e-4; return (Math.log(c.df(Math.max(0, t - h))) - Math.log(c.df(t + h))) / (t + h - Math.max(0, t - h)); };
+    c.annuity = (start, end, freq = 1) => { let a = 0; for (let k = 1; k <= Math.round((end - start) * freq); k++) a += c.df(start + k / freq) / freq; return a; };
+    c.parRate = (start, end, freq = 1) => (c.df(start) - c.df(end)) / c.annuity(start, end, freq);
+    return c;
+  };
+  // Triangular key-rate shape centred on keys[i]
+  L.keyRateShape = function (keys, i) {
+    return t => {
+      const k = keys[i], lo = i > 0 ? keys[i - 1] : null, hi = i < keys.length - 1 ? keys[i + 1] : null;
+      if (t <= k) { if (lo === null) return 1; if (t <= lo) return 0; return (t - lo) / (k - lo); }
+      if (hi === null) return 1; if (t >= hi) return 0; return (hi - t) / (hi - k);
+    };
+  };
+
+  // ---------- instruments on a curve ----------
+  L.bondPVCurve = (curve, c, f, T, face = 100, zspread = 0) =>
+    L.bondFlows(c, f, T, face).reduce((s, x) => s + x.cf * curve.df(x.t) * Math.exp(-zspread * x.t), 0);
+  L.zSpread = (curve, c, f, T, dirty, face = 100) => L.solve(s => L.bondPVCurve(curve, c, f, T, face, s) - dirty, -0.2, 0.5);
+  // swap PV to the payer of fixed (receives float). Single curve: float leg = D(start) - D(end).
+  L.swapPV = (curve, K, start, end, notional = 1, payer = true) => {
+    const pv = (curve.df(start) - curve.df(end)) - K * curve.annuity(start, end);
+    return notional * (payer ? pv : -pv);
+  };
+  // Generic instrument PV; used by the risk engine lab
+  L.pv = function (curve, inst) {
+    if (inst.kind === 'bond') return inst.notional / 100 * L.bondPVCurve(curve, inst.c, inst.f || 2, inst.T);
+    if (inst.kind === 'swap') return L.swapPV(curve, inst.K, inst.start || 0, inst.T, inst.notional, inst.payer);
+    throw new Error('kind');
+  };
+  // Bucketed par-rate DV01: rebuild the curve with each quote bumped 1bp (central difference).
+  L.bucketDV01 = function (quotes, method, insts) {
+    const base = L.bootstrap(quotes, method);
+    const rows = quotes.map((q, i) => {
+      const up = L.bootstrap(L.bumpQuotes(quotes, i, 1), method), dn = L.bootstrap(L.bumpQuotes(quotes, i, -1), method);
+      return insts.map(inst => (L.pv(up, inst) - L.pv(dn, inst)) / 2);
+    });
+    const up = L.bootstrap(L.bumpQuotes(quotes, 'all', 1), method), dn = L.bootstrap(L.bumpQuotes(quotes, 'all', -1), method);
+    const parallel = insts.map(inst => (L.pv(up, inst) - L.pv(dn, inst)) / 2);
+    return { base, rows, parallel, pv: insts.map(inst => L.pv(base, inst)), revals: 2 * quotes.length * insts.length + 2 * insts.length };
+  };
+
+  // ---------- options ----------
+  // Swaption premiums per unit annuity; multiply by annuity * notional.
+  L.black = function (F, K, T, vol, payer = true) {
+    if (F <= 0 || K <= 0) return NaN;
+    const s = vol * Math.sqrt(T);
+    if (s < 1e-14) return Math.max(payer ? F - K : K - F, 0);
+    const d1 = (Math.log(F / K) + 0.5 * s * s) / s, d2 = d1 - s;
+    return payer ? F * L.ncdf(d1) - K * L.ncdf(d2) : K * L.ncdf(-d2) - F * L.ncdf(-d1);
+  };
+  L.bachelier = function (F, K, T, nvol, payer = true) {
+    const s = nvol * Math.sqrt(T);
+    if (s < 1e-14) return Math.max(payer ? F - K : K - F, 0);
+    const d = (F - K) / s;
+    return payer ? (F - K) * L.ncdf(d) + s * L.npdf(d) : (K - F) * L.ncdf(-d) + s * L.npdf(d);
+  };
+  L.impliedBlack = (F, K, T, price, payer = true) =>
+    (F <= 0 || K <= 0) ? NaN : L.solve(v => L.black(F, K, T, v, payer) - price, 1e-6, 10, 1e-12);
+  L.impliedNormal = (F, K, T, price, payer = true) => L.solve(v => L.bachelier(F, K, T, v, payer) - price, 1e-8, 1, 1e-14);
+  L.blackDelta = (F, K, T, vol) => { const s = vol * Math.sqrt(T); return L.ncdf((Math.log(F / K) + 0.5 * s * s) / s); };
+  L.bachelierDelta = (F, K, T, nvol) => L.ncdf((F - K) / (nvol * Math.sqrt(T)));
+
+  // ---------- Ho-Lee binomial tree, calibrated to a curve ----------
+  // r(i,j) = theta_i + sigma*sqrt(dt)*(2j - i); theta solved in closed form so the tree reprices curve DFs.
+  L.hoLeeTree = function (curve, T, spy, sigma) {
+    const N = Math.round(T * spy), dt = 1 / spy, sq = sigma * Math.sqrt(dt);
+    const r = [], Q = [[1]];
+    for (let i = 0; i < N; i++) {
+      let s = 0;
+      for (let j = 0; j <= i; j++) s += Q[i][j] * Math.exp(-sq * (2 * j - i) * dt);
+      const theta = -Math.log(curve.df((i + 1) * dt) / s) / dt;
+      r.push([]); for (let j = 0; j <= i; j++) r[i].push(theta + sq * (2 * j - i));
+      const q = new Array(i + 2).fill(0);
+      for (let j = 0; j <= i; j++) { const v = 0.5 * Q[i][j] * Math.exp(-r[i][j] * dt); q[j] += v; q[j + 1] += v; }
+      Q.push(q);
+    }
+    return { r, Q, N, dt };
+  };
+  // Price a bullet or callable bond on the tree with spread s added to every short rate.
+  // Coupons paid f times a year; callable at callPx on coupon dates at or after firstCall (years); 0 = not callable.
+  L.treeBond = function (tree, c, f, T, s = 0, firstCall = 0, callPx = 100) {
+    const { r, N, dt } = tree, spy = Math.round(1 / dt), every = spy / f;
+    let V = new Array(N + 1).fill(100 + 100 * c / f); // value at maturity incl. final coupon
+    for (let i = N - 1; i >= 0; i--) {
+      const isCpn = i > 0 && i % every === 0, t = i * dt;
+      const W = new Array(i + 1);
+      for (let j = 0; j <= i; j++) {
+        let v = 0.5 * (V[j] + V[j + 1]) * Math.exp(-(r[i][j] + s) * dt);
+        if (isCpn && firstCall > 0 && t >= firstCall - 1e-9) v = Math.min(v, callPx);
+        W[j] = v + (isCpn ? 100 * c / f : 0);
+      }
+      V = W;
+    }
+    return V[0];
+  };
+  L.oas = (tree, c, f, T, price, firstCall, callPx = 100) => L.solve(s => L.treeBond(tree, c, f, T, s, firstCall, callPx) - price, -0.2, 0.5);
+
+  // ---------- Treasury futures basis (simplified) ----------
+  // Conversion factor: price per 1 of face at a 6% yield, semiannual, using whole semiannual periods.
+  L.conversionFactor = (c, yearsToMat) => {
+    const T = Math.floor(yearsToMat * 4) / 4; // exchange rounds maturity down to the quarter
+    return L.cleanFromYield(c, 2, T, 0.06, 1);
+  };
+  // Implied repo: buy the bond now, deliver it into the future. Ignores coupons during the period; clean = dirty.
+  L.impliedRepo = (price, futPx, cf, days) => ((futPx * cf) - price) / price * 360 / days;
+
+  // Illustrative par swap curves (annual fixed, decimal rates). Not market data.
+  L.TENORS = [1, 2, 3, 5, 7, 10, 15, 20, 30];
+  L.CURVES = {
+    'Upward': [0.0350, 0.0360, 0.0368, 0.0380, 0.0390, 0.0400, 0.0410, 0.0415, 0.0418],
+    'Inverted': [0.0520, 0.0480, 0.0455, 0.0430, 0.0420, 0.0415, 0.0412, 0.0405, 0.0390],
+    'Humped': [0.0380, 0.0400, 0.0412, 0.0420, 0.0418, 0.0410, 0.0400, 0.0392, 0.0380],
+    'Kinked (stress test)': [0.0350, 0.0350, 0.0350, 0.0450, 0.0450, 0.0400, 0.0420, 0.0420, 0.0420]
+  };
+  L.quotes = name => L.TENORS.map((T, i) => ({ T, rate: L.CURVES[name][i] }));
+  L.bp = x => x * 1e4;
+  if (typeof module !== 'undefined' && module.exports) module.exports = L; else root.FI = L;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* Interactive labs. Each lab mounts into an element with data-w="name". */
+(function () {
+  const L = window.FI;
+  const W = {};
+  const NS = 'http://www.w3.org/2000/svg';
+
+  function h(tag, attrs, ...kids) {
+    const el = document.createElement(tag);
+    if (attrs) for (const k in attrs) {
+      if (k === 'class') el.className = attrs[k];
+      else if (k === 'html') el.innerHTML = attrs[k];
+      else if (k.startsWith('on')) el.addEventListener(k.slice(2), attrs[k]);
+      else el.setAttribute(k, attrs[k]);
+    }
+    for (const kid of kids) if (kid !== null && kid !== undefined) el.appendChild(typeof kid === 'string' ? document.createTextNode(kid) : kid);
+    return el;
+  }
+  function s(tag, attrs) { const el = document.createElementNS(NS, tag); for (const k in attrs) el.setAttribute(k, attrs[k]); return el; }
+  const f2 = (x, d = 2) => (x === undefined || !isFinite(x)) ? 'n/a' : x.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const usd = (x, d = 0) => !isFinite(x) ? 'n/a' : (x < 0 ? '-$' : '$') + f2(Math.abs(x), d);
+  const pct = (x, d = 3) => isFinite(x) ? f2(100 * x, d) + '%' : 'n/a';
+  const bps = (x, d = 1) => isFinite(x) ? f2(1e4 * x, d) + ' bp' : 'n/a';
+
+  // ---------- form helpers ----------
+  function numField(id, label, value, step, onChange, attrs = {}) {
+    const inp = h('input', Object.assign({ id, type: 'number', step: String(step), value: String(value), inputmode: 'decimal' }, attrs));
+    inp.addEventListener('input', onChange);
+    return { el: h('label', { class: 'fld', for: id }, h('span', null, label), inp), inp, get v() { return parseFloat(inp.value); }, set v(x) { inp.value = String(x); } };
+  }
+  function selField(id, label, options, value, onChange) {
+    const sel = h('select', { id });
+    options.forEach(o => { const op = h('option', { value: String(o.v !== undefined ? o.v : o) }, String(o.l !== undefined ? o.l : o)); sel.appendChild(op); });
+    sel.value = String(value);
+    sel.addEventListener('change', onChange);
+    return { el: h('label', { class: 'fld', for: id }, h('span', null, label), sel), inp: sel, get v() { return sel.value; }, set v(x) { sel.value = String(x); } };
+  }
+  function rangeField(id, label, min, max, step, value, onChange, fmt) {
+    const inp = h('input', { id, type: 'range', min, max, step, value });
+    const out = h('output', { for: id });
+    const upd = () => { out.textContent = fmt(parseFloat(inp.value)); };
+    inp.addEventListener('input', () => { upd(); onChange(); });
+    upd();
+    return { el: h('label', { class: 'fld fld-range', for: id }, h('span', null, label, ' ', out), inp), inp, get v() { return parseFloat(inp.value); }, set v(x) { inp.value = String(x); upd(); } };
+  }
+  function lab(host, title) {
+    host.classList.add('lab');
+    const head = h('div', { class: 'lab-head' }, h('span', { class: 'lab-tag' }, 'Lab'), h('h4', null, title));
+    const presets = h('div', { class: 'presets', role: 'group', 'aria-label': 'Presets' });
+    const controls = h('div', { class: 'controls' });
+    const stats = h('div', { class: 'stats' });
+    const fig = h('div', { class: 'fig' });
+    const extra = h('div', { class: 'lab-extra' });
+    host.append(head, presets, controls, stats, fig, extra);
+    return { presets, controls, stats, fig, extra };
+  }
+  function addPresets(box, list, apply) {
+    box.appendChild(h('span', { class: 'presets-label' }, 'Presets'));
+    list.forEach(p => {
+      const b = h('button', { type: 'button', class: 'chip' + (p.fail ? ' chip-warn' : '') }, p.name);
+      b.addEventListener('click', () => { box.querySelectorAll('.chip').forEach(x => x.classList.remove('on')); b.classList.add('on'); apply(p); });
+      box.appendChild(b);
+    });
+  }
+  function statRow(box, items) {
+    box.innerHTML = '';
+    items.forEach(([k, v, cls]) => box.appendChild(h('div', { class: 'stat' + (cls ? ' ' + cls : '') }, h('span', { class: 'k' }, k), h('span', { class: 'v' }, v))));
+  }
+
+  // ---------- SVG charts ----------
+  function niceTicks(lo, hi, n = 5) {
+    if (!(hi > lo)) { hi = lo + 1; }
+    const span = hi - lo, step0 = span / n, mag = Math.pow(10, Math.floor(Math.log10(step0)));
+    const err = step0 / mag, step = (err >= 7.5 ? 10 : err >= 3.5 ? 5 : err >= 1.5 ? 2 : 1) * mag;
+    const out = []; for (let v = Math.ceil(lo / step - 1e-9) * step; v <= hi + 1e-9 * step; v += step) out.push(+v.toPrecision(12));
+    return out;
+  }
+  // opts: {series:[{pts:[[x,y]], cls, label, type:'line'|'dots'|'step'}], xlabel, ylabel, xfmt, yfmt, ymin, ymax, xmin, xmax, vlines:[x], points:[{x,y,cls}]}
+  function lineChart(host, o) {
+    host.innerHTML = '';
+    const Wd = 640, Ht = o.height || 260, ml = 58, mr = 14, mt = 12, mb = 38;
+    const all = o.series.flatMap(sr => sr.pts).filter(p => isFinite(p[0]) && isFinite(p[1]));
+    let xmin = o.xmin ?? Math.min(...all.map(p => p[0])), xmax = o.xmax ?? Math.max(...all.map(p => p[0]));
+    let ymin = o.ymin ?? Math.min(...all.map(p => p[1])), ymax = o.ymax ?? Math.max(...all.map(p => p[1]));
+    if (o.ymin === undefined || o.ymax === undefined) { const pad = (ymax - ymin) * 0.08 || Math.abs(ymax) * 0.05 || 1; if (o.ymin === undefined) ymin -= pad; if (o.ymax === undefined) ymax += pad; }
+    const X = x => ml + (x - xmin) / (xmax - xmin) * (Wd - ml - mr), Y = y => mt + (ymax - y) / (ymax - ymin) * (Ht - mt - mb);
+    const svg = s('svg', { viewBox: `0 0 ${Wd} ${Ht}`, class: 'chart', role: 'img', 'aria-label': o.aria || o.ylabel || 'chart' });
+    const xt = niceTicks(xmin, xmax, 6), yt = niceTicks(ymin, ymax, 5);
+    yt.forEach(v => { if (v < ymin || v > ymax) return; svg.appendChild(s('line', { x1: ml, x2: Wd - mr, y1: Y(v), y2: Y(v), class: 'grid' })); const t = s('text', { x: ml - 6, y: Y(v) + 4, class: 'tick', 'text-anchor': 'end' }); t.textContent = (o.yfmt || String)(v); svg.appendChild(t); });
+    xt.forEach(v => { if (v < xmin || v > xmax) return; const t = s('text', { x: X(v), y: Ht - mb + 16, class: 'tick', 'text-anchor': 'middle' }); t.textContent = (o.xfmt || String)(v); svg.appendChild(t); });
+    svg.appendChild(s('line', { x1: ml, x2: Wd - mr, y1: Ht - mb, y2: Ht - mb, class: 'axis' }));
+    if (ymin < 0 && ymax > 0) svg.appendChild(s('line', { x1: ml, x2: Wd - mr, y1: Y(0), y2: Y(0), class: 'axis zero' }));
+    if (o.xlabel) { const t = s('text', { x: (ml + Wd - mr) / 2, y: Ht - 4, class: 'alabel', 'text-anchor': 'middle' }); t.textContent = o.xlabel; svg.appendChild(t); }
+    if (o.ylabel) { const t = s('text', { x: 12, y: (mt + Ht - mb) / 2, class: 'alabel', 'text-anchor': 'middle', transform: `rotate(-90 12 ${(mt + Ht - mb) / 2})` }); t.textContent = o.ylabel; svg.appendChild(t); }
+    (o.vlines || []).forEach(v => svg.appendChild(s('line', { x1: X(v), x2: X(v), y1: mt, y2: Ht - mb, class: 'vline' })));
+    const clip = 'c' + Math.random().toString(36).slice(2);
+    const cp = s('clipPath', { id: clip }); cp.appendChild(s('rect', { x: ml, y: mt, width: Wd - ml - mr, height: Ht - mt - mb })); svg.appendChild(cp);
+    const g = s('g', { 'clip-path': `url(#${clip})` }); svg.appendChild(g);
+    o.series.forEach(sr => {
+      const pts = sr.pts.filter(p => isFinite(p[0]) && isFinite(p[1]));
+      if (sr.type === 'dots') pts.forEach(p => g.appendChild(s('circle', { cx: X(p[0]), cy: Y(p[1]), r: 4, class: 'dot ' + sr.cls })));
+      else if (pts.length) {
+        let d = '';
+        pts.forEach((p, i) => { d += (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1); });
+        g.appendChild(s('path', { d, class: 'ln ' + sr.cls + (sr.dash ? ' dash' : '') }));
+      }
+    });
+    (o.points || []).forEach(p => g.appendChild(s('circle', { cx: X(p.x), cy: Y(p.y), r: 5, class: 'pt ' + (p.cls || '') })));
+    const wrap = h('div', { class: 'chart-wrap' }); wrap.appendChild(svg);
+    const leg = h('div', { class: 'legend' });
+    o.series.filter(sr => sr.label).forEach(sr => leg.appendChild(h('span', { class: 'lg' }, h('i', { class: 'sw ' + sr.cls + (sr.type === 'dots' ? ' swdot' : '') }), sr.label)));
+    host.append(wrap, leg);
+  }
+  // bars: [{label, value, cls}]
+  function barChart(host, bars, o = {}) {
+    host.innerHTML = '';
+    const Wd = 640, Ht = o.height || 220, ml = 58, mr = 14, mt = 14, mb = 34;
+    let ymin = Math.min(0, ...bars.map(b => b.value)), ymax = Math.max(0, ...bars.map(b => b.value));
+    const pad = (ymax - ymin) * 0.12 || 1; if (ymax > 0) ymax += pad; if (ymin < 0) ymin -= pad;
+    const Y = y => mt + (ymax - y) / (ymax - ymin) * (Ht - mt - mb);
+    const svg = s('svg', { viewBox: `0 0 ${Wd} ${Ht}`, class: 'chart', role: 'img', 'aria-label': o.aria || 'bar chart' });
+    niceTicks(ymin, ymax, 4).forEach(v => { if (v < ymin || v > ymax) return; svg.appendChild(s('line', { x1: ml, x2: Wd - mr, y1: Y(v), y2: Y(v), class: 'grid' })); const t = s('text', { x: ml - 6, y: Y(v) + 4, class: 'tick', 'text-anchor': 'end' }); t.textContent = (o.yfmt || String)(v); svg.appendChild(t); });
+    svg.appendChild(s('line', { x1: ml, x2: Wd - mr, y1: Y(0), y2: Y(0), class: 'axis' }));
+    const bw = (Wd - ml - mr) / bars.length;
+    bars.forEach((b, i) => {
+      const x = ml + i * bw + bw * 0.18, w = bw * 0.64, y0 = Y(0), y1 = Y(b.value);
+      svg.appendChild(s('rect', { x, y: Math.min(y0, y1), width: w, height: Math.max(1, Math.abs(y1 - y0)), class: 'bar ' + (b.cls || (b.value < 0 ? 'neg' : 'pos')) }));
+      const t = s('text', { x: x + w / 2, y: Ht - mb + 16, class: 'tick', 'text-anchor': 'middle' }); t.textContent = b.label; svg.appendChild(t);
+      if (o.vfmt && Math.abs(b.value) > 1e-9) { const tv = s('text', { x: x + w / 2, y: b.value >= 0 ? y1 - 4 : y1 + 13, class: 'tick val', 'text-anchor': 'middle' }); tv.textContent = o.vfmt(b.value); svg.appendChild(tv); }
+    });
+    if (o.ylabel) { const t = s('text', { x: 12, y: (mt + Ht - mb) / 2, class: 'alabel', 'text-anchor': 'middle', transform: `rotate(-90 12 ${(mt + Ht - mb) / 2})` }); t.textContent = o.ylabel; svg.appendChild(t); }
+    const wrap = h('div', { class: 'chart-wrap' }); wrap.appendChild(svg); host.appendChild(wrap);
+  }
+  function table(head, rows, cls) {
+    const t = h('table', { class: 'tbl ' + (cls || '') });
+    const tr = h('tr'); head.forEach(x => tr.appendChild(h('th', null, x))); const th = h('thead'); th.appendChild(tr); t.appendChild(th);
+    const tb = h('tbody');
+    rows.forEach(r => { const row = h('tr', r.cls ? { class: r.cls } : null); (r.cells || r).forEach(x => row.appendChild(h('td', null, String(x)))); tb.appendChild(row); });
+    t.appendChild(tb);
+    const w = h('div', { class: 'tbl-wrap' }); w.appendChild(t); return w;
+  }
+  const curveOpts = Object.keys(L.CURVES);
+
+  // ===== 1. Price and yield =====
+  W.priceyield = function (host) {
+    const ui = lab(host, 'Price, yield and the duration tangent');
+    const up = () => run();
+    const cpn = numField('py-c', 'Coupon %', 5, 0.125, up), T = numField('py-T', 'Years to maturity', 10, 0.25, up),
+      y = numField('py-y', 'Yield %', 6, 0.05, up), fq = selField('py-f', 'Coupons a year', [1, 2, 4], 2, up),
+      shock = rangeField('py-s', 'Shock', -300, 300, 5, 100, up, v => (v > 0 ? '+' : '') + v + ' bp');
+    ui.controls.append(cpn.el, T.el, y.el, fq.el, shock.el);
+    addPresets(ui.presets, [
+      { name: '5% 10y at 6%', c: 5, T: 10, y: 6, s: 100 },
+      { name: 'Par 10y', c: 5, T: 10, y: 5, s: 100 },
+      { name: '30y zero', c: 0, T: 30, y: 4.5, s: 100 },
+      { name: '2y note', c: 4, T: 2, y: 4.2, s: 100 },
+      { name: 'Big move: tangent fails', c: 0, T: 30, y: 4.5, s: 300, fail: true }
+    ], p => { cpn.v = p.c; T.v = p.T; y.v = p.y; shock.v = p.s; run(); });
+    function run() {
+      const c = cpn.v / 100, yy = y.v / 100, f = +fq.v, TT = T.v, dy = shock.v / 1e4;
+      if (!(TT > 0) || !isFinite(c) || !isFinite(yy)) return;
+      const r = L.bondRisk(c, f, TT, yy);
+      const Pn = L.dirtyFromYield(c, f, TT, yy + dy), Pd = r.dirty * (1 - r.mod * dy), Pc = r.dirty * (1 - r.mod * dy + 0.5 * r.conv * dy * dy);
+      statRow(ui.stats, [['Clean', f2(r.clean, 4)], ['Accrued', f2(r.accrued, 4)], ['Macaulay D', f2(r.mac, 3) + ' y'], ['Modified D', f2(r.mod, 3)],
+        ['Convexity', f2(r.conv, 2)], ['DV01 / 100', f2(r.dv01, 4)], ['Repriced at shock', f2(Pn, 3)], ['Duration only', f2(Pd, 3) + ' (err ' + f2(Pd - Pn, 3) + ')', 'warn'], ['+ convexity', f2(Pc, 3) + ' (err ' + f2(Pc - Pn, 3) + ')']]);
+      const pts = [], tan = [], quad = [];
+      for (let k = -60; k <= 60; k++) {
+        const d = k * 5e-4, yv = yy + d; if (yv <= -0.9 * f) continue;
+        pts.push([yv * 100, L.dirtyFromYield(c, f, TT, yv)]);
+        tan.push([yv * 100, r.dirty * (1 - r.mod * d)]);
+        quad.push([yv * 100, r.dirty * (1 - r.mod * d + 0.5 * r.conv * d * d)]);
+      }
+      lineChart(ui.fig, { series: [{ pts, cls: 's1', label: 'Full reprice' }, { pts: tan, cls: 's2', label: 'Duration tangent', dash: true }, { pts: quad, cls: 's3', label: 'Duration + convexity', dash: true }],
+        xlabel: 'Yield (%)', ylabel: 'Dirty price', xfmt: v => v.toFixed(1), yfmt: v => v.toFixed(0), vlines: [(yy + dy) * 100], points: [{ x: yy * 100, y: r.dirty, cls: 's1' }, { x: (yy + dy) * 100, y: Pn, cls: 's1' }], aria: 'Price against yield' });
+    }
+    run();
+  };
+
+  // ===== 2. Clean vs dirty through time =====
+  W.accrual = function (host) {
+    const ui = lab(host, 'Clean, dirty and pull to par');
+    const up = () => run();
+    const cpn = numField('ac-c', 'Coupon %', 6, 0.125, up), y = numField('ac-y', 'Yield %', 4, 0.05, up), T0 = numField('ac-T', 'Years to maturity today', 3, 0.5, up);
+    ui.controls.append(cpn.el, y.el, T0.el);
+    addPresets(ui.presets, [{ name: 'Premium', c: 6, y: 4 }, { name: 'Discount', c: 2, y: 4 }, { name: 'Par', c: 4, y: 4 }], p => { cpn.v = p.c; y.v = p.y; run(); });
+    function run() {
+      const c = cpn.v / 100, yy = y.v / 100, TT = T0.v; if (!(TT > 0)) return;
+      const clean = [], dirty = [];
+      for (let t = 0; t <= TT * 200; t++) { const tl = TT - t / 200; if (tl < 0.005) break; const x = TT - tl; dirty.push([x, L.dirtyFromYield(c, 2, tl, yy)]); clean.push([x, L.cleanFromYield(c, 2, tl, yy)]); }
+      statRow(ui.stats, [['Clean today', f2(L.cleanFromYield(c, 2, TT, yy), 3)], ['Clean, 1 period left', f2(L.cleanFromYield(c, 2, 0.5, yy), 3)], ['Max accrued', f2(100 * c / 2, 3)]]);
+      lineChart(ui.fig, { series: [{ pts: dirty, cls: 's2', label: 'Dirty (what you pay)' }, { pts: clean, cls: 's1', label: 'Clean (what screens quote)' }], xlabel: 'Years from today (yield held constant)', ylabel: 'Price', xfmt: v => v.toFixed(1), yfmt: v => v.toFixed(1), aria: 'Clean and dirty price over time' });
+    }
+    run();
+  };
+
+  // ===== 3. Day counts =====
+  W.daycount = function (host) {
+    const ui = lab(host, 'Day count and business-day calculator');
+    const up = () => run();
+    const mk = (id, label, val) => { const inp = h('input', { id, type: 'date', value: val }); inp.addEventListener('input', up); return { el: h('label', { class: 'fld', for: id }, h('span', null, label), inp), inp }; };
+    const d1 = mk('dc-1', 'Start (last coupon)', '2026-01-31'), d2 = mk('dc-2', 'End (settlement)', '2026-02-28');
+    const cpn = numField('dc-c', 'Coupon % (for accrued)', 5, 0.125, up);
+    ui.controls.append(d1.el, d2.el, cpn.el);
+    addPresets(ui.presets, [
+      { name: 'Jan 31 to Feb 28', a: '2026-01-31', b: '2026-02-28' },
+      { name: '31st to 31st', a: '2026-01-31', b: '2026-03-31' },
+      { name: 'Across a leap day', a: '2027-11-15', b: '2028-05-15' },
+      { name: 'Month-end on a weekend', a: '2026-02-28', b: '2026-05-31', fail: true }
+    ], p => { d1.inp.value = p.a; d2.inp.value = p.b; run(); });
+    function run() {
+      if (!d1.inp.value || !d2.inp.value) return;
+      const a = L.parseDate(d1.inp.value), b = L.parseDate(d2.inp.value), c = cpn.v / 100;
+      const rows = Object.keys(L.dayCounts).map(k => {
+        const r = L.dayCounts[k](a, b), yf = L.yearFrac(k, a, b);
+        return [k, k === 'ACT/ACT ISDA' ? r.num + ' (split by year)' : r.num + ' / ' + r.den, yf.toFixed(6), f2(100 * c * yf, 4)];
+      });
+      const next = L.addMonths(a, 6), icma = L.icmaFraction(a, b, next);
+      rows.push(['ACT/ACT ICMA (semi)', L.daysBetween(a, b) + ' / (2 x ' + L.daysBetween(a, next) + ')', (icma / 2).toFixed(6), f2(100 * c / 2 * icma, 4)]);
+      ui.stats.innerHTML = '';
+      ui.stats.appendChild(table(['Convention', 'Days / basis', 'Year fraction', 'Accrued per 100'], rows));
+      const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      const adj = ['None', 'F', 'MF', 'P'].map(rule => { const x = L.adjust(b, rule); return [{ None: 'Unadjusted', F: 'Following', MF: 'Modified following', P: 'Preceding' }[rule], L.fmtDate(x) + ' ' + days[L.weekday(x)]]; });
+      ui.fig.innerHTML = '';
+      ui.fig.appendChild(h('p', { class: 'small' }, 'Rolling the end date (weekends only; production code also needs holiday calendars such as US government securities and SOFR):'));
+      ui.fig.appendChild(table(['Rule', 'Adjusted end date'], adj));
+    }
+    run();
+  };
+
+  // ===== 4. Bootstrapping =====
+  W.bootstrap = function (host) {
+    const ui = lab(host, 'Bootstrap a curve from par swap rates');
+    const up = () => run();
+    const preset = selField('bs-p', 'Curve shape', curveOpts, 'Upward', () => { load(preset.v); run(); });
+    const meth = selField('bs-m', 'Interpolation', [{ v: 'loglinear', l: 'Log-linear DF (flat fwd)' }, { v: 'linearzero', l: 'Linear zero rate' }, { v: 'lineardf', l: 'Linear DF (naive)' }], 'loglinear', up);
+    ui.controls.append(preset.el, meth.el);
+    const qbox = h('div', { class: 'quotes' });
+    const qs = L.TENORS.map((T, i) => numField('bs-q' + T, T + 'y %', 0, 0.01, up));
+    qs.forEach(q => qbox.appendChild(q.el));
+    ui.controls.appendChild(qbox);
+    function load(name) { L.CURVES[name].forEach((r, i) => { qs[i].v = +(r * 100).toFixed(4); }); }
+    addPresets(ui.presets, [{ name: 'Upward, log-linear', c: 'Upward', m: 'loglinear' }, { name: 'Inverted', c: 'Inverted', m: 'loglinear' }, { name: 'Kink, linear zero', c: 'Kinked (stress test)', m: 'linearzero', fail: true }, { name: 'Kink, linear DF', c: 'Kinked (stress test)', m: 'lineardf', fail: true }],
+      p => { preset.v = p.c; meth.v = p.m; load(p.c); run(); });
+    load('Upward');
+    function run() {
+      const quotes = L.TENORS.map((T, i) => ({ T, rate: qs[i].v / 100 }));
+      if (quotes.some(q => !isFinite(q.rate))) return;
+      const c = L.bootstrap(quotes, meth.v);
+      const z = [], fw = [];
+      for (let t = 0.05; t <= 30.001; t += 0.05) { z.push([t, 100 * c.zero(t)]); fw.push([t, 100 * c.instFwd(t)]); }
+      const maxRes = Math.max(...c.residuals.map(Math.abs));
+      const fmin = Math.min(...fw.map(p => p[1])), fmax = Math.max(...fw.map(p => p[1]));
+      statRow(ui.stats, [['Max reprice error', bps(maxRes, 6), maxRes > 1e-8 ? 'warn' : ''], ['10y DF', f2(c.df(10), 6)], ['30y DF', f2(c.df(30), 6)], ['Fwd range', f2(fmin, 2) + '% to ' + f2(fmax, 2) + '%'], ['Negative fwds?', fmin < 0 ? 'yes' : 'no', fmin < 0 ? 'warn' : '']]);
+      lineChart(ui.fig, { series: [{ pts: quotes.map(q => [q.T, 100 * q.rate]), cls: 's3', type: 'dots', label: 'Par swap quotes' }, { pts: z, cls: 's1', label: 'Zero rate (cont.)' }, { pts: fw, cls: 's2', label: 'Instantaneous forward' }],
+        xlabel: 'Maturity (years)', ylabel: 'Rate (%)', xfmt: v => v.toFixed(0), yfmt: v => v.toFixed(2), aria: 'Bootstrapped zero and forward curves' });
+      ui.extra.innerHTML = '';
+      ui.extra.appendChild(table(['Pillar', ...c.t.slice(1).map(t => t + 'y')], [['DF', ...c.d.slice(1).map(d => d.toFixed(5))], ['Zero %', ...c.t.slice(1).map(t => (100 * c.zero(t)).toFixed(3))]], 'compact'));
+    }
+    run();
+  };
+
+  // ===== 5. Key-rate and bucketed risk for a bond =====
+  W.keyrate = function (host) {
+    const ui = lab(host, 'Key-rate DV01 versus bucketed par DV01');
+    const up = () => run();
+    const preset = selField('kr-p', 'Curve', curveOpts.slice(0, 3), 'Upward', up);
+    const cpn = numField('kr-c', 'Bond coupon %', 4.25, 0.125, up), T = numField('kr-T', 'Maturity (y)', 8, 0.5, up), face = numField('kr-n', 'Face (mm)', 10, 1, up);
+    ui.controls.append(preset.el, cpn.el, T.el, face.el);
+    addPresets(ui.presets, [{ name: '8y bond', T: 8 }, { name: '10y bond (on a pillar)', T: 10 }, { name: '25y bond', T: 25 }, { name: '4y bond (between pillars)', T: 4 }], p => { T.v = p.T; run(); });
+    function run() {
+      const c = cpn.v / 100, TT = T.v, n = face.v * 1e6; if (!(TT > 0 && TT <= 30)) return;
+      const q = L.quotes(preset.v), curve = L.bootstrap(q, 'loglinear');
+      const pv = L.bondPVCurve(curve, c, 2, TT) * n / 100;
+      const keys = [2, 5, 10, 30];
+      const kr = keys.map((k, i) => { const sh = L.keyRateShape(keys, i); return (L.bondPVCurve(L.shiftCurve(curve, t => 1e-4 * sh(t)), c, 2, TT) - L.bondPVCurve(L.shiftCurve(curve, t => -1e-4 * sh(t)), c, 2, TT)) / 2 * n / 100; });
+      const par = (L.bondPVCurve(L.shiftCurve(curve, () => 1e-4), c, 2, TT) - L.bondPVCurve(L.shiftCurve(curve, () => -1e-4), c, 2, TT)) / 2 * n / 100;
+      const b = L.bucketDV01(q, 'loglinear', [{ kind: 'bond', c, f: 2, T: TT, notional: n }]);
+      const krSum = kr.reduce((a, x) => a + x, 0), bSum = b.rows.reduce((a, r) => a + r[0], 0);
+      statRow(ui.stats, [['PV', usd(pv, 0)], ['Parallel zero DV01', usd(par, 0)], ['Sum of key rates', usd(krSum, 0)], ['Parallel par DV01', usd(b.parallel[0], 0)], ['Sum of buckets', usd(bSum, 0)], ['Revaluations used', String(b.revals)]]);
+      ui.fig.innerHTML = '';
+      const a = h('div'), bb = h('div');
+      ui.fig.append(h('p', { class: 'small' }, 'Key-rate DV01: zero-rate tent bumps at 2, 5, 10, 30y ($ per +1bp, a long bond loses money):'), a, h('p', { class: 'small' }, 'Bucketed par DV01: bump each par swap quote 1bp and rebuild the curve ($ per +1bp):'), bb);
+      barChart(a, keys.map((k, i) => ({ label: k + 'y', value: kr[i] })), { vfmt: v => f2(v / 1000, 1) + 'k', yfmt: v => f2(v / 1000, 0) + 'k', aria: 'Key rate DV01' });
+      barChart(bb, L.TENORS.map((t, i) => ({ label: t + 'y', value: b.rows[i][0] })), { vfmt: v => Math.abs(v) > 50 ? f2(v / 1000, 1) + 'k' : '', yfmt: v => f2(v / 1000, 0) + 'k', aria: 'Bucketed par DV01' });
+      // hedge with par swaps: receiver swap DV01 at each tenor
+      const hedge = L.TENORS.map((t, i) => {
+        const gross = b.rows.reduce((a, r) => a + Math.abs(r[0]), 0);
+        if (Math.abs(b.rows[i][0]) < 0.01 * gross) return null;
+        const sw = L.bucketDV01(q, 'loglinear', [{ kind: 'swap', K: q[i].rate, T: t, notional: 1e6, payer: true }]);
+        return [t + 'y', usd(b.rows[i][0], 0), usd(sw.rows[i][0], 0), f2(-b.rows[i][0] / sw.rows[i][0], 2) + 'mm payer'];
+      }).filter(Boolean);
+      ui.extra.innerHTML = '';
+      ui.extra.append(h('p', { class: 'small' }, 'Bucket hedge with par payer swaps (each par swap only has risk in its own bucket):'), table(['Bucket', 'Bond DV01', '1mm payer DV01', 'Hedge'], hedge));
+    }
+    run();
+  };
+
+  // ===== 6. P&L explain =====
+  W.pnl = function (host) {
+    const ui = lab(host, 'P&L explain: how much does the Taylor series miss?');
+    const up = () => run();
+    const cpn = numField('pl-c', 'Coupon %', 4.5, 0.125, up), T = numField('pl-T', 'Maturity (y)', 10, 0.5, up), y = numField('pl-y', 'Yield %', 4.5, 0.05, up), face = numField('pl-n', 'Face (mm)', 100, 10, up);
+    const dy = rangeField('pl-d', 'Yield move', -200, 200, 1, 25, up, v => (v > 0 ? '+' : '') + v + ' bp');
+    ui.controls.append(cpn.el, T.el, y.el, face.el, dy.el);
+    addPresets(ui.presets, [{ name: 'Normal day (+5bp)', T: 10, d: 5 }, { name: 'Big day (+25bp)', T: 10, d: 25 }, { name: '30y, 2022-size move', T: 30, d: 100, fail: true }], p => { T.v = p.T; dy.v = p.d; run(); });
+    function run() {
+      const c = cpn.v / 100, yy = y.v / 100, TT = T.v, n = face.v * 1e6 / 100, d = dy.v / 1e4; if (!(TT > 0)) return;
+      const r = L.bondRisk(c, 2, TT, yy), actual = (L.dirtyFromYield(c, 2, TT, yy + d) - r.dirty) * n;
+      const dpart = -r.dv01 * dy.v * n, cpart = 0.5 * r.conv * d * d * r.dirty * n;
+      statRow(ui.stats, [['Actual P&L', usd(actual, 0)], ['Delta (DV01 x bp)', usd(dpart, 0)], ['Gamma (convexity)', usd(cpart, 0)], ['Unexplained, delta only', usd(actual - dpart, 0), 'warn'], ['Unexplained, delta + gamma', usd(actual - dpart - cpart, 0)]]);
+      const e1 = [], e2 = [];
+      for (let b = -200; b <= 200; b += 5) { const dd = b / 1e4, a = (L.dirtyFromYield(c, 2, TT, yy + dd) - r.dirty) * n; e1.push([b, (a + r.dv01 * b * n) / 1000]); e2.push([b, (a + r.dv01 * b * n - 0.5 * r.conv * dd * dd * r.dirty * n) / 1000]); }
+      lineChart(ui.fig, { series: [{ pts: e1, cls: 's2', label: 'Unexplained, delta only' }, { pts: e2, cls: 's1', label: 'Unexplained, delta + gamma' }], xlabel: 'Yield move (bp)', ylabel: 'Unexplained ($k)', xfmt: v => v.toFixed(0), yfmt: v => v.toFixed(0), vlines: [dy.v], aria: 'Unexplained P&L against yield move' });
+    }
+    run();
+  };
+
+  // ===== 7. Swap pricer =====
+  W.swap = function (host) {
+    const ui = lab(host, 'Price a swap off the curve');
+    const up = () => run();
+    const preset = selField('sw-p', 'Curve', curveOpts.slice(0, 3), 'Upward', up);
+    const st = numField('sw-s', 'Start (y fwd)', 0, 1, up), ten = numField('sw-t', 'Tenor (y)', 10, 1, up), K = numField('sw-k', 'Fixed rate %', 3.75, 0.01, up), N = numField('sw-n', 'Notional (mm)', 100, 10, up);
+    const side = selField('sw-d', 'You', [{ v: 'payer', l: 'Pay fixed' }, { v: 'receiver', l: 'Receive fixed' }], 'payer', up);
+    const sh = rangeField('sw-sh', 'Parallel quote shift', -100, 100, 1, 0, up, v => (v > 0 ? '+' : '') + v + ' bp');
+    ui.controls.append(preset.el, st.el, ten.el, K.el, N.el, side.el, sh.el);
+    addPresets(ui.presets, [{ name: 'Spot 10y off-market', s: 0, t: 10, k: 3.75 }, { name: '5y into 5y forward', s: 5, t: 5, k: 4.2 }, { name: '1y into 10y (swaption underlying)', s: 1, t: 10, k: 4.09 }], p => { st.v = p.s; ten.v = p.t; K.v = p.k; run(); });
+    function run() {
+      const q = L.quotes(preset.v), s0 = st.v, e = s0 + ten.v, k = K.v / 100, n = N.v * 1e6, payer = side.v === 'payer';
+      if (!(ten.v >= 1) || !(e <= 30) || s0 < 0) { statRow(ui.stats, [['Input', 'Start + tenor must be within 30y, tenor at least 1y', 'warn']]); return; }
+      const c0 = L.bootstrap(q, 'loglinear'), c1 = L.bootstrap(L.bumpQuotes(q, 'all', sh.v), 'loglinear');
+      const F = c0.parRate(s0, e), A = c0.annuity(s0, e), pv0 = L.swapPV(c0, k, s0, e, n, payer), pv1 = L.swapPV(c1, k, s0, e, n, payer);
+      const pv01 = (L.swapPV(L.bootstrap(L.bumpQuotes(q, 'all', 1), 'loglinear'), k, s0, e, n, payer) - L.swapPV(L.bootstrap(L.bumpQuotes(q, 'all', -1), 'loglinear'), k, s0, e, n, payer)) / 2;
+      statRow(ui.stats, [['Par (fwd) rate', pct(F, 4)], ['Annuity', f2(A, 4)], ['PV', usd(pv0, 0)], ['Check: N x A x (F-K)', usd((payer ? 1 : -1) * n * A * (F - k), 0)], ['PV01 (+1bp quotes)', usd(pv01, 0)], ['PV after shift', usd(pv1, 0)], ['Shift P&L', usd(pv1 - pv0, 0)]]);
+      const fixed = [], flt = [];
+      for (let i = 1; i <= Math.round(ten.v); i++) { const t = s0 + i; fixed.push([t, k * 100]); flt.push([t, 100 * c0.fwd(t - 1, t)]); }
+      lineChart(ui.fig, { series: [{ pts: flt, cls: 's2', type: 'dots', label: 'Projected 1y forward (float leg)' }, { pts: fixed, cls: 's1', label: 'Fixed rate' }, { pts: [[s0 + 1, F * 100], [e, F * 100]], cls: 's3', label: 'Par rate (annuity-weighted average fwd)', dash: true }],
+        xlabel: 'Payment time (years)', ylabel: 'Rate (%)', xfmt: v => v.toFixed(0), yfmt: v => v.toFixed(2), aria: 'Swap fixed and floating rates' });
+    }
+    run();
+  };
+
+  // ===== 8. Swaption, normal vs lognormal =====
+  W.swaption = function (host) {
+    const ui = lab(host, 'Swaption: Bachelier versus Black');
+    const up = () => run();
+    const F = numField('so-f', 'Forward swap rate %', 4.0, 0.05, up), K = numField('so-k', 'Strike %', 4.0, 0.05, up), T = numField('so-t', 'Expiry (y)', 1, 0.25, up),
+      nv = numField('so-v', 'Normal vol (bp/yr)', 100, 1, up), A = numField('so-a', 'Annuity', 8.0, 0.1, up), N = numField('so-n', 'Notional (mm)', 100, 10, up);
+    ui.controls.append(F.el, K.el, T.el, nv.el, A.el, N.el);
+    addPresets(ui.presets, [{ name: '1y x 10y ATM', f: 4, k: 4, t: 1, v: 100 }, { name: 'OTM payer +100bp', f: 4, k: 5, t: 1, v: 100 }, { name: 'Low rates (2020-style)', f: 0.6, k: 0.6, t: 1, v: 60 }, { name: 'Negative rates: Black breaks', f: -0.25, k: 0, t: 2, v: 50, fail: true }],
+      p => { F.v = p.f; K.v = p.k; T.v = p.t; nv.v = p.v; run(); });
+    function run() {
+      const f = F.v / 100, k = K.v / 100, t = T.v, v = nv.v / 1e4, mult = A.v * N.v * 1e6; if (!(t > 0 && v > 0)) return;
+      const pay = L.bachelier(f, k, t, v, true), rec = L.bachelier(f, k, t, v, false);
+      const bv = L.impliedBlack(f, k, t, pay, true);
+      statRow(ui.stats, [['Payer premium', usd(pay * mult, 0)], ['Receiver premium', usd(rec * mult, 0)], ['Premium (bp running)', f2(pay * 1e4, 1) + ' bp'], ['Equivalent Black vol', isFinite(bv) ? pct(bv, 2) : 'undefined (F or K <= 0)', isFinite(bv) ? '' : 'warn'],
+        ['Rule of thumb  vol_N / F', f > 0 ? pct(v / f, 2) : 'n/a'], ['Normal delta', f2(L.bachelierDelta(f, k, t, v), 3)], ['Black delta', isFinite(bv) ? f2(L.blackDelta(f, k, t, bv), 3) : 'n/a'], ['Payer - receiver = A(F-K)', f2((pay - rec) * 1e4, 2) + ' = ' + f2((f - k) * 1e4, 2) + ' bp']]);
+      const pts = [];
+      for (let kk = f - 0.02; kk <= f + 0.02 + 1e-9; kk += 0.0005) { if (kk <= 1e-4) continue; const p = L.bachelier(f, kk, t, v, kk >= f); pts.push([kk * 100, 100 * L.impliedBlack(f, kk, t, p, kk >= f)]); }
+      if (f > 0 && pts.length > 2) lineChart(ui.fig, { series: [{ pts, cls: 's2', label: 'Black vol implied by a flat normal vol' }], xlabel: 'Strike (%)', ylabel: 'Black vol (%)', xfmt: v => v.toFixed(1), yfmt: v => v.toFixed(0), vlines: [f * 100], aria: 'Black implied vol skew' });
+      else { ui.fig.innerHTML = ''; ui.fig.appendChild(h('p', { class: 'callout-inline' }, 'With a forward at or below zero, ln(F/K) is undefined, so there is no Black price and no Black vol to quote. The normal model still prices the option. This is why rates desks moved quoting to normal (bp) vol, and why shifted-lognormal models exist.')); }
+    }
+    run();
+  };
+
+  // ===== 9. Spread measures =====
+  W.spreads = function (host) {
+    const ui = lab(host, 'Yield, I-spread and Z-spread for one bond');
+    const up = () => run();
+    const preset = selField('sp-p', 'Swap curve', curveOpts.slice(0, 3), 'Upward', up);
+    const cpn = numField('sp-c', 'Coupon %', 5, 0.125, up), T = numField('sp-T', 'Maturity (y)', 7, 0.25, up), px = numField('sp-x', 'Clean price', 102, 0.125, up);
+    ui.controls.append(preset.el, cpn.el, T.el, px.el);
+    addPresets(ui.presets, [{ name: 'IG corporate 7y', c: 5, T: 7, x: 102 }, { name: 'High yield 5y', c: 7.5, T: 5, x: 96 }, { name: 'Steep curve, long bond', c: 5, T: 25, x: 96, p: 'Upward' }, { name: 'Inverted curve', c: 5, T: 7, x: 101, p: 'Inverted' }],
+      p => { cpn.v = p.c; T.v = p.T; px.v = p.x; if (p.p) preset.v = p.p; run(); });
+    function run() {
+      const c = cpn.v / 100, TT = T.v, clean = px.v; if (!(TT > 0 && TT <= 30)) return;
+      const curve = L.bootstrap(L.quotes(preset.v), 'loglinear');
+      const ytm = L.ytmFromClean(c, 2, TT, clean), ytmA = Math.pow(1 + ytm / 2, 2) - 1;
+      const dirty = clean + L.accrued(c, 2, TT);
+      const swapRate = curve.parRate(0, Math.round(TT)) ; // annual-pay par swap at nearest whole year
+      const z = L.zSpread(curve, c, 2, TT, dirty);
+      statRow(ui.stats, [['YTM (s.a.)', pct(ytm, 3)], ['YTM (annual equiv.)', pct(ytmA, 3)], ['Par swap rate ' + Math.round(TT) + 'y', pct(swapRate, 3)], ['I-spread', bps(ytmA - swapRate)], ['Z-spread (cont.)', bps(z)], ['Z minus I', bps(z - (ytmA - swapRate))]]);
+      const zc = [], zz = [];
+      for (let t = 0.25; t <= Math.max(TT, 1) + 0.001; t += 0.25) { zc.push([t, 100 * curve.zero(t)]); zz.push([t, 100 * (curve.zero(t) + z)]); }
+      lineChart(ui.fig, { series: [{ pts: zc, cls: 's1', label: 'Swap zero curve' }, { pts: zz, cls: 's2', label: 'Zero + Z-spread' }, { pts: [[0.25, 100 * Math.log(1 + ytmA)], [TT, 100 * Math.log(1 + ytmA)]], cls: 's3', label: 'Bond YTM (cont. equiv.)', dash: true }],
+        xlabel: 'Maturity (years)', ylabel: 'Rate (%)', xfmt: v => v.toFixed(0), yfmt: v => v.toFixed(2), aria: 'Zero curve and Z-spread' });
+    }
+    run();
+  };
+
+  // ===== 10. Callable bond OAS =====
+  W.oas = function (host) {
+    const ui = lab(host, 'Callable bond: OAS and negative convexity (Ho-Lee tree)');
+    const up = () => run();
+    const preset = selField('oa-p', 'Curve', curveOpts.slice(0, 3), 'Upward', up);
+    const cpn = numField('oa-c', 'Coupon %', 5, 0.125, up), T = numField('oa-T', 'Maturity (y)', 10, 1, up), fc = numField('oa-f', 'First call (y)', 3, 1, up),
+      vol = numField('oa-v', 'Normal vol (bp/yr)', 100, 5, up), px = numField('oa-x', 'Market price', 101, 0.25, up);
+    ui.controls.append(preset.el, cpn.el, T.el, fc.el, vol.el, px.el);
+    addPresets(ui.presets, [{ name: '10nc3 at 101', c: 5, T: 10, f: 3, v: 100, x: 101 }, { name: 'Deep discount (call far away)', c: 2.5, T: 10, f: 3, v: 100, x: 88 }, { name: 'Zero vol: OAS = Z', c: 5, T: 10, f: 3, v: 0, x: 101 }, { name: 'Vol doubled', c: 5, T: 10, f: 3, v: 200, x: 101, fail: true }],
+      p => { cpn.v = p.c; T.v = p.T; fc.v = p.f; vol.v = p.v; px.v = p.x; run(); });
+    function run() {
+      const c = cpn.v / 100, TT = Math.round(T.v), first = fc.v, sig = Math.max(0, vol.v) / 1e4, P = px.v; if (!(TT >= 1 && TT <= 30 && first > 0 && first < TT)) return;
+      const q = L.quotes(preset.v), curve = L.bootstrap(q, 'loglinear');
+      const spy = 4, tree = L.hoLeeTree(curve, TT, spy, sig);
+      const z = L.zSpread(curve, c, 2, TT, P), oas = L.oas(tree, c, 2, TT, P, first);
+      const straightAtOas = L.treeBond(tree, c, 2, TT, oas, 0), optCost = straightAtOas - P;
+      const priceAt = (shiftBp, callable) => { const cv = L.shiftCurve(curve, () => shiftBp * 1e-4); const tr = L.hoLeeTree(cv, TT, spy, sig); return L.treeBond(tr, c, 2, TT, oas, callable ? first : 0); };
+      const h0 = 25, cu = priceAt(h0, true), cd = priceAt(-h0, true), su = priceAt(h0, false), sd = priceAt(-h0, false), dy = h0 * 1e-4;
+      const effD = (cd - cu) / (2 * P * dy), effC = (cu + cd - 2 * P) / (P * dy * dy), sD = (sd - su) / (2 * straightAtOas * dy), sC = (su + sd - 2 * straightAtOas) / (straightAtOas * dy * dy);
+      statRow(ui.stats, [['Z-spread', bps(z)], ['OAS', bps(oas)], ['Option cost (Z - OAS)', bps(z - oas)], ['Call option value', f2(optCost, 3) + ' pts'], ['Eff. duration callable / bullet', f2(effD, 2) + ' / ' + f2(sD, 2)], ['Eff. convexity callable / bullet', f2(effC, 1) + ' / ' + f2(sC, 1), effC < 0 ? 'warn' : '']]);
+      const cp = [], sp = [];
+      for (let b = -200; b <= 200; b += 20) { cp.push([b, priceAt(b, true)]); sp.push([b, priceAt(b, false)]); }
+      lineChart(ui.fig, { series: [{ pts: sp, cls: 's1', label: 'Bullet (same OAS)' }, { pts: cp, cls: 's2', label: 'Callable' }, { pts: [[-200, 100], [200, 100]], cls: 's3', label: 'Call price 100', dash: true }],
+        xlabel: 'Parallel curve shift (bp), OAS held fixed', ylabel: 'Price', xfmt: v => v.toFixed(0), yfmt: v => v.toFixed(0), aria: 'Callable versus bullet price' });
+    }
+    run();
+  };
+
+  // ===== 11. Treasury futures basis =====
+  W.futures = function (host) {
+    const ui = lab(host, 'Treasury futures: conversion factors and the CTD');
+    const up = () => run();
+    const fut = numField('fu-f', 'Futures price', 112.5, 0.03125, up), days = numField('fu-d', 'Days to delivery', 90, 1, up), repo = numField('fu-r', 'Repo rate %', 4.3, 0.05, up);
+    ui.controls.append(fut.el, days.el, repo.el);
+    const basket = [{ c: 4.0, T: 7.2, p: 98.40 }, { c: 4.625, T: 8.9, p: 102.10 }, { c: 3.5, T: 9.6, p: 94.20 }, { c: 4.25, T: 9.9, p: 99.30 }];
+    const fields = basket.map((b, i) => ({ c: numField('fu-c' + i, 'Bond ' + (i + 1) + ' cpn %', b.c, 0.125, up), T: numField('fu-T' + i, 'yrs', b.T, 0.1, up), p: numField('fu-p' + i, 'price', b.p, 0.03125, up) }));
+    const grid = h('div', { class: 'basket' }); fields.forEach(f => grid.append(f.c.el, f.T.el, f.p.el)); ui.controls.appendChild(grid);
+    addPresets(ui.presets, [{ name: 'Yields near 4.3%', f: 112.5 }, { name: 'Futures rich', f: 113.5 }, { name: 'Futures cheap', f: 111.5 }], p => { fut.v = p.f; run(); });
+    function run() {
+      const F = fut.v, d = days.v, r = repo.v / 100; if (!(d > 0)) return;
+      const rows = fields.map((f, i) => {
+        const c = f.c.v / 100, cf = L.conversionFactor(c, f.T.v), P = f.p.v;
+        const income = 100 * c * d / 365; // coupon accrual over the period, ACT/365 approximation
+        const gross = P - F * cf, carry = income - P * r * d / 360, net = gross - carry;
+        const irr = ((F * cf + income) - P) / P * 360 / d;
+        return { i, cf, gross, net, irr };
+      });
+      const best = rows.reduce((a, b) => (b.irr > a.irr ? b : a));
+      ui.stats.innerHTML = '';
+      ui.stats.appendChild(table(['Bond', 'Conv. factor', 'Gross basis (32nds)', 'Net basis (32nds)', 'Implied repo'], rows.map(x => ({ cls: x === best ? 'hi' : '', cells: ['Bond ' + (x.i + 1) + (x === best ? '  CTD' : ''), x.cf.toFixed(4), f2(x.gross * 32, 1), f2(x.net * 32, 1), pct(x.irr, 2)] }))));
+      ui.fig.innerHTML = '';
+      ui.fig.appendChild(h('p', { class: 'small' }, 'Simplified: clean equals dirty, no coupon paid before delivery, delivery options ignored, conversion factor from whole quarters at a 6% yield. The cheapest-to-deliver has the highest implied repo and lowest net basis; the two rankings agree here because the same repo rate is used for every bond.'));
+    }
+    run();
+  };
+
+  // ===== 12. Portfolio risk engine (capstone) =====
+  W.riskengine = function (host) {
+    const ui = lab(host, 'Mini risk engine: bucketed DV01 for a book');
+    const up = () => run();
+    const preset = selField('re-p', 'Curve', curveOpts.slice(0, 3), 'Upward', up);
+    const meth = selField('re-m', 'Interpolation', [{ v: 'loglinear', l: 'Log-linear DF' }, { v: 'linearzero', l: 'Linear zero' }], 'loglinear', up);
+    ui.controls.append(preset.el, meth.el);
+    const book = [
+      { name: 'Long 6y 4.25% bond', kind: 'bond', c: 0.0425, f: 2, T: 6, n: 20 },
+      { name: 'Pay fixed 10y 4.00%', kind: 'swap', K: 0.04, T: 10, payer: true, n: 15 },
+      { name: 'Receive 30y 4.15%', kind: 'swap', K: 0.0415, T: 30, payer: false, n: 5 },
+      { name: 'Receive 2y 3.60%', kind: 'swap', K: 0.036, T: 2, payer: false, n: 40 }
+    ];
+    const nf = book.map((b, i) => numField('re-n' + i, b.name + ' (mm)', b.n, 1, up));
+    const g = h('div', { class: 'controls' }); nf.forEach(x => g.appendChild(x.el)); ui.controls.appendChild(g);
+    addPresets(ui.presets, [{ name: 'Starting book', n: [20, 15, 5, 40] }, { name: 'DV01-flat, still curve risk', n: [20, 13, 0, 0] }, { name: '2s10s steepener', n: [0, 20, 0, 100] }],
+      p => { p.n.forEach((v, i) => { nf[i].v = v; }); run(); });
+    function run() {
+      const q = L.quotes(preset.v);
+      const insts = book.map((b, i) => b.kind === 'bond' ? { kind: 'bond', c: b.c, f: b.f, T: b.T, notional: nf[i].v * 1e6 } : { kind: 'swap', K: b.K, T: b.T, payer: b.payer, notional: nf[i].v * 1e6 });
+      const r = L.bucketDV01(q, meth.v, insts);
+      const tot = r.rows.map(row => row.reduce((a, x) => a + x, 0));
+      const pvTot = r.pv.reduce((a, x) => a + x, 0), parTot = r.parallel.reduce((a, x) => a + x, 0);
+      statRow(ui.stats, [['Book PV', usd(pvTot, 0)], ['Parallel DV01', usd(parTot, 0)], ['Gross bucket risk', usd(tot.reduce((a, x) => a + Math.abs(x), 0), 0)], ['Curve rebuilds', String(4 * q.length + 2)], ['Instrument revals', String(r.revals)]]);
+      ui.fig.innerHTML = ''; const a = h('div'); ui.fig.appendChild(a);
+      barChart(a, L.TENORS.map((t, i) => ({ label: t + 'y', value: tot[i] })), { vfmt: v => Math.abs(v) > 100 ? f2(v / 1000, 1) + 'k' : '', yfmt: v => f2(v / 1000, 0) + 'k', aria: 'Book bucketed DV01' });
+      ui.extra.innerHTML = '';
+      ui.extra.appendChild(table(['Bucket', ...book.map(b => b.name), 'Total'], L.TENORS.map((t, i) => [t + 'y', ...r.rows[i].map(x => f2(x, 0)), f2(tot[i], 0)]).concat([{ cls: 'hi', cells: ['Parallel', ...r.parallel.map(x => f2(x, 0)), f2(parTot, 0)] }]), 'compact'));
+    }
+    run();
+  };
+
+  window.mountWidgets = function (root) {
+    root.querySelectorAll('[data-w]').forEach(el => {
+      if (el.dataset.mounted) return; el.dataset.mounted = '1';
+      const fn = W[el.dataset.w];
+      if (!fn) { el.textContent = 'Missing lab: ' + el.dataset.w; return; }
+      try { fn(el); } catch (e) { el.textContent = 'Lab failed to load: ' + e.message; console.error(e); }
+    });
+  };
+  window.FIW = W;
+})();
+
+</script>
+<script>
+/* Course content as data. Every numeric answer is computed with FI (lib.js) at load time. */
+(function () {
+  const L = window.FI;
+  const n = (x, d = 2) => x.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const frac = (a, b) => `<span class="frac"><span>${a}</span><span>${b}</span></span>`;
+  const eq = s => `<div class="eq">${s}</div>`;
+  const std = s => `<aside class="co co-std"><b>Standard result</b>${s}</aside>`;
+  const desk = s => `<aside class="co co-desk"><b>At the desk</b>${s}</aside>`;
+  const beyond = s => `<aside class="co co-beyond"><b>Beyond the basics</b>${s}</aside>`;
+  const lab = (w, tries) => `<div data-w="${w}"></div><div class="try"><b>Try this</b><ul>${tries.map(t => `<li>${t}</li>`).join('')}</ul></div>`;
+  const objectives = list => `<div class="obj"><b>You will be able to</b><ul>${list.map(t => `<li>${t}</li>`).join('')}</ul></div>`;
+
+  // shared numbers
+  const par10 = L.bondRisk(0.05, 2, 10, 0.05);
+  const z30 = L.bondRisk(0, 2, 30, 0.045);
+  const we = { q: [{ T: 1, rate: 0.04 }, { T: 2, rate: 0.042 }, { T: 3, rate: 0.043 }] };
+  we.c = L.bootstrap(we.q, 'loglinear');
+  we.pv = L.bondPVCurve(we.c, 0.05, 1, 3);
+  we.ytm = L.ytmFromClean(0.05, 1, 3, we.pv);
+  we.risk = L.bondRisk(0.05, 1, 3, we.ytm);
+  we.z = L.zSpread(we.c, 0.05, 1, 3, 101.5);
+  we.pardv01 = (L.bondPVCurve(L.bootstrap(L.bumpQuotes(we.q, 'all', -1)), 0.05, 1, 3) - L.bondPVCurve(L.bootstrap(L.bumpQuotes(we.q, 'all', 1)), 0.05, 1, 3)) / 2;
+  const atm = L.bachelier(0.04, 0.04, 1, 0.01);
+
+  const M = [];
+
+  // ---------------- Module 0 ----------------
+  M.push({
+    id: 'm0', short: 'Orientation', title: 'Orientation: what this refresher covers and why', mins: 15,
+    body: `
+${objectives(['Map each module to the questions a rates or quant-dev interviewer tends to ask', 'Recall the notation used throughout', 'Find your own gaps with a quick check before you start'])}
+<p>This is a refresher, not a first course. It assumes you have shipped pricing and risk code and can read a cash-flow schedule. The goal is to get the definitions, signs and conventions back to the point where you can derive them on a whiteboard, explain the trade-offs behind them, and write the code in an interview without looking anything up.</p>
+<p>Each module has a short reading, one or more labs backed by a real implementation (the same code that grades the questions), and check questions. Three kinds of callouts appear:</p>
+<ul class="legend-list"><li><span class="tag tag-std">Standard result</span> textbook material you should be able to state exactly.</li><li><span class="tag tag-desk">At the desk</span> how the idea shows up in a production pricing or P&amp;L system like the ones you built.</li><li><span class="tag tag-beyond">Beyond the basics</span> later models and practitioner refinements, named so you can talk about them, kept apart from the core.</li></ul>
+<h3>Course map</h3>
+<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Module</th><th>Core question</th><th>Interview angle</th></tr></thead><tbody>
+<tr><td>1 Bond price and yield</td><td>What is a bond worth, and what is a yield?</td><td>Clean vs dirty, YTM solver, premium/discount</td></tr>
+<tr><td>2 Day counts and conventions</td><td>How many days of interest?</td><td>30/360 edge cases, MF rolls, why your accrued is off by a cent</td></tr>
+<tr><td>3 Curve construction</td><td>How do quotes become discount factors?</td><td>Bootstrapping, interpolation, OIS/multi-curve</td></tr>
+<tr><td>4 Duration, convexity, DV01, key rates</td><td>How does value move with rates?</td><td>Sign conventions, bucketed risk, P&amp;L explain</td></tr>
+<tr><td>5 Swaps</td><td>What is a swap worth and what drives it?</td><td>Par rate as annuity-weighted forwards, PV01</td></tr>
+<tr><td>6 Swaptions and rates vol</td><td>How do you price optionality on rates?</td><td>Black vs Bachelier, smile, negative rates</td></tr>
+<tr><td>7 Spreads, OAS, futures basis</td><td>How do we compare bonds and value embedded options?</td><td>Z vs OAS, negative convexity, CTD</td></tr>
+<tr><td>8 Inside a pricing and risk system</td><td>How is all this engineered?</td><td>Bump vs AAD, Jacobians, snapshots, testing</td></tr>
+<tr><td>9 Worked example</td><td>Can you do it end to end by hand?</td><td>Whiteboard walkthrough</td></tr>
+<tr><td>10 Interview drill</td><td>Can you answer under pressure?</td><td>Concept, design and coding prompts</td></tr>
+</tbody></table></div>
+<h3>Notation</h3>
+<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Symbol</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>D(t), P(0,t)</td><td>Discount factor to time t (price today of 1 paid at t)</td></tr>
+<tr><td>z(t)</td><td>Zero rate. Continuous compounding unless stated: D(t) = e<sup>-z(t)t</sup></td></tr>
+<tr><td>f(t<sub>1</sub>,t<sub>2</sub>)</td><td>Simple forward rate: (D(t<sub>1</sub>)/D(t<sub>2</sub>) - 1)/(t<sub>2</sub>-t<sub>1</sub>)</td></tr>
+<tr><td>y, c, m</td><td>Yield to maturity, annual coupon rate, payments per year</td></tr>
+<tr><td>&tau;</td><td>Accrual year fraction from a day count convention</td></tr>
+<tr><td>A</td><td>Annuity (PVBP of the fixed leg per unit notional): &Sigma; &tau;<sub>i</sub>D(t<sub>i</sub>)</td></tr>
+<tr><td>S, F, K</td><td>Par swap rate, forward swap rate, strike</td></tr>
+<tr><td>&sigma;<sub>B</sub>, &sigma;<sub>N</sub></td><td>Black (lognormal, %) vol and normal (bp) vol</td></tr>
+<tr><td>DV01</td><td>Value change for a 1bp move. This course reports it as PV(+1bp) - PV(-1bp) over 2, so a long bond has negative DV01 in the risk labs and positive "DV01 per 100" in the bond formula labs. Say which convention you mean in an interview.</td></tr>
+</tbody></table></div>
+${desk('<p>Sign conventions are the number one source of bad risk reports. Your old risk system almost certainly had a house convention (for example "DV01 is the P&amp;L for rates down 1bp" or "PV01 is the P&amp;L for rates up 1bp"). Interviewers often probe for this: state your convention before you state a number.</p>')}
+`,
+    quiz: [
+      { type: 'mc', q: 'A 10-year discount factor is 0.70. What is the continuously compounded 10-year zero rate?', opts: ['3.00%', '3.57%', '7.00%', '-3.57%'], a: 1, explain: 'z = -ln(0.70)/10 = 0.03567, so 3.57%.' },
+      { type: 'num', q: 'D(2) = 0.92 and D(3) = 0.88. What is the simple 2y-to-3y forward rate, in percent?', a: (0.92 / 0.88 - 1) * 100, tol: 0.005, unit: '%', explain: `(0.92/0.88 - 1)/1 = ${n((0.92 / 0.88 - 1) * 100, 4)}%.` },
+      { type: 'mc', q: 'Which statement about the annuity A of a 10y annual swap is right?', opts: ['A equals 10 for any curve', 'A is the PV of receiving 1 per year (times accrual) on the fixed dates, so roughly 8 at 4% rates', 'A is the PV of the floating leg', 'A grows when rates rise'], a: 1, explain: 'A = sum of tau_i D(t_i). At 4% the ten discount factors average about 0.82, so A is near 8.1. It falls when rates rise.' },
+      { type: 'mc', q: 'You see "DV01 = -8,500" on a long bond position. Which convention is the report most likely using?', opts: ['P&L for rates down 1bp', 'P&L for rates up 1bp', 'Price change per 100 face', 'Modified duration times 100'], a: 1, explain: 'A long bond loses money when rates rise, so a negative number means the report shows P&L for rates up 1bp.' }
+    ]
+  });
+
+  // ---------------- Module 1 ----------------
+  M.push({
+    id: 'm1', short: 'Price and yield', title: 'Bond price, yield, clean and dirty', mins: 30,
+    body: `
+${objectives(['Price a fixed coupon bond from a yield, including mid-period settlement', 'Explain clean vs dirty and why markets quote clean', 'Solve for yield and say which root-finder you would use and why', 'Predict premium/discount behaviour and pull to par'])}
+<h3>Why a single yield exists at all</h3>
+<p>The correct value of a bond is the sum of its cash flows times the discount factor for each date. Discount factors come from a curve (Module 3). A yield to maturity compresses that whole curve into one number for one bond: the flat rate that, used for every cash flow, gives back the market price. That is convenient for quoting and comparing, but it is bond-specific. Two bonds with the same maturity and different coupons have different yields on the same curve, because they weight the curve differently.</p>
+${eq(`P<sub>dirty</sub> = &Sigma;<sub>k</sub> ${frac('CF<sub>k</sub>', '(1 + y/m)<sup>m t<sub>k</sub></sup>')} &nbsp;&nbsp;&nbsp; P<sub>clean</sub> = P<sub>dirty</sub> - AI`)}
+<p>Here m t<sub>k</sub> is the number of coupon periods to cash flow k. With settlement partway through a period, the first exponent is fractional (the "street convention"): w = days to next coupon over days in the period, and the exponents are w, w+1, w+2 and so on.</p>
+<h3>Clean and dirty</h3>
+<p>The buyer pays the dirty (full) price, which includes accrued interest AI = (c/m) x 100 x (fraction of the period elapsed). Screens quote the clean price because the dirty price jumps down by a full coupon on each payment date, which would make price charts saw-toothed and hide what the market is doing. Clean prices move only with yield and time-pull to par.</p>
+${std(`<p>A bond trades at par when coupon = yield, at a premium when coupon &gt; yield, and at a discount when coupon &lt; yield. At constant yield, premium bonds lose clean value over time and discount bonds gain, both converging to 100 at maturity. Example: a 5% 10y semiannual bond at 6% yield prices at ${n(L.cleanFromYield(0.05, 2, 10, 0.06), 4)}.</p>`)}
+${lab('priceyield', ['Load "5% 10y at 6%" and confirm 92.5613.', 'Load "30y zero" and push the shock to +300bp with "Big move". Read the duration-only error: convexity is why the tangent always sits below the curve for an option-free bond.', 'Set coupon 0 and check that Macaulay duration equals maturity.'])}
+${lab('accrual', ['Compare the premium and discount presets: the clean price converges to 100 from opposite sides.', 'The dirty price drops by exactly one coupon (coupon/2 per 100) on each payment date.'])}
+<h3>Solving for yield</h3>
+<p>Price is a smooth, strictly decreasing, convex function of yield for a plain bond, so Newton's method converges in a few iterations from a starting guess near the coupon rate. Production code usually wraps Newton in a bracket (Brent, or Newton with bisection fallback) because inputs at the edges, such as a near-zero price, a very short bond, or a negative yield, can send a raw Newton step outside the valid region (y &lt; -m makes the base negative). The labs here use plain bisection for robustness, which is fine for a teaching tool and too slow for a pricing loop.</p>
+${desk(`<p>In an engine, yield is an output for display and quoting. Risk should come from the curve, not from yield, because yield-based risk assumes every point on the curve moves together. Keep "yield risk" for quoting conventions (for example how a Treasury desk talks about DV01 per 100) and use curve-based risk for hedging.</p>`)}
+${beyond(`<p>Real Treasury yield calculations follow the conventions in the US Treasury's own documentation and the SIFMA (formerly SIA) standard formulas, including how to handle the final short period and settlement on a coupon date. Bloomberg's YAS screen shows several yield variants (street, true, Treasury convention) that differ by fractions of a basis point because of these details.</p>`)}
+`,
+    quiz: [
+      { type: 'num', q: 'Clean price of a 4% semiannual 5-year bond at a 5% yield, settling on a coupon date?', a: L.cleanFromYield(0.04, 2, 5, 0.05), tol: 0.01, unit: 'per 100', explain: `2 x annuity factor at 2.5% over 10 periods plus 100/1.025^10 = ${n(L.cleanFromYield(0.04, 2, 5, 0.05), 4)}.` },
+      { type: 'mc', q: 'A bond has coupon 6% and yield 4%. Holding yield constant, what does the clean price do as time passes?', opts: ['Rises toward 100', 'Falls toward 100', 'Stays constant', 'Jumps on coupon dates'], a: 1, explain: 'It is a premium bond. Each coupon pays more than the yield requires, and that excess is "used up" as the bond ages, so clean price falls toward par.' },
+      { type: 'num', q: 'A 6% semiannual bond: last coupon 2026-01-15, next 2026-07-15, settlement 2026-03-15, ACT/ACT ICMA. Accrued interest per 100?', a: L.icmaFraction(L.parseDate('2026-01-15'), L.parseDate('2026-03-15'), L.parseDate('2026-07-15')) * 3, tol: 0.001, unit: 'per 100', explain: `59 days elapsed over 181 in the period: 3.00 x 59/181 = ${n(L.icmaFraction(L.parseDate('2026-01-15'), L.parseDate('2026-03-15'), L.parseDate('2026-07-15')) * 3, 5)}.` },
+      { type: 'mc', q: 'Why do yield solvers in production usually bracket Newton\'s method?', opts: ['Newton is slower than bisection', 'Price is not monotone in yield', 'A raw Newton step can leave the valid region (for example y < -m) or overshoot for odd inputs', 'Brent gives a different answer'], a: 2, explain: 'Price-yield is monotone and convex for a plain bond, so Newton is usually excellent. The bracket guards the edge cases.' },
+      { type: 'mc', q: 'Two bonds with the same maturity on the same upward-sloping curve: one 2% coupon, one 8%. Which has the higher yield?', opts: ['The 2% bond', 'The 8% bond', 'They are equal', 'It depends on accrued interest'], a: 0, explain: 'The 2% bond has more of its value in the final principal, which is discounted at the higher long rate, so its single blended yield is higher. This is the coupon effect.' }
+    ]
+  });
+
+  // ---------------- Module 2 ----------------
+  M.push({
+    id: 'm2', short: 'Day counts', title: 'Day counts, calendars and market conventions', mins: 25,
+    body: `
+${objectives(['Compute year fractions under ACT/360, ACT/365F, 30/360, 30E/360, ACT/ACT ISDA and ICMA', 'Apply following, modified following and preceding rolls', 'Name the standard conventions for USD Treasuries, corporates and SOFR swaps'])}
+<p>Day counts exist because interest is quoted as an annual rate but paid over periods that are not exactly a year. Each convention is a different answer to "what fraction of a year is this period?" They matter in interviews because they are easy to get subtly wrong, and in production because a wrong day count produces a small, persistent P&amp;L break that nobody notices for weeks.</p>
+${std(`<ul>
+<li><b>ACT/360</b>: actual days / 360. Money markets, SOFR, both legs of USD SOFR OIS swaps. A full year accrues 365/360 = ${n(365 / 360, 5)} years of interest.</li>
+<li><b>ACT/365F</b>: actual days / 365, even in leap years. GBP and many other money markets.</li>
+<li><b>30/360 (US, bond basis)</b>: each month counts 30 days. If the start day is 31 it becomes 30; if the end day is 31 and the start day is 30 or 31, it becomes 30. US corporate and agency bonds, old USD swap fixed legs.</li>
+<li><b>30E/360 (Eurobond)</b>: both 31sts become 30 unconditionally.</li>
+<li><b>ACT/ACT ISDA</b>: splits the period by calendar year; days in a leap year are divided by 366, others by 365.</li>
+<li><b>ACT/ACT ICMA</b>: days elapsed / (frequency x days in the coupon period). Every full coupon period is exactly 1/m years. US Treasuries (semiannual), most government bonds.</li></ul>`)}
+<h3>Business-day rolls</h3>
+<p>Payment dates that land on a weekend or holiday are rolled. <b>Following</b> moves to the next business day. <b>Modified following</b> does the same unless that crosses into the next month, in which case it moves back. MF exists so month-end payments stay in the same month, which keeps accrual periods regular. <b>Preceding</b> moves back. Whether accrual periods use adjusted or unadjusted dates is a separate setting, and bonds usually accrue on unadjusted dates while swaps accrue on adjusted ones.</p>
+${lab('daycount', ['"Jan 31 to Feb 28": 30/360 US gives 28 days, 30E/360 gives 28, ACT gives 28. Now change the end to Mar 31 and watch the two 30/360 variants diverge.', '"Month-end on a weekend": 2026-05-31 is a Sunday. Following lands in June; modified following goes back to Friday May 29.', 'Pick a period that spans Feb 29 2028 and compare ACT/ACT ISDA with ACT/365F.'])}
+<h3>Conventions worth knowing cold (USD)</h3>
+<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Instrument</th><th>Coupon/leg</th><th>Day count</th><th>Notes</th></tr></thead><tbody>
+<tr><td>US Treasury notes/bonds</td><td>Semiannual</td><td>ACT/ACT ICMA</td><td>T+1 settlement, prices in 32nds</td></tr>
+<tr><td>US T-bills</td><td>Discount</td><td>ACT/360</td><td>Quoted on a discount-yield basis</td></tr>
+<tr><td>USD corporates</td><td>Semiannual</td><td>30/360</td><td>Spread to Treasuries is the usual quote</td></tr>
+<tr><td>USD SOFR OIS swap</td><td>Annual both legs</td><td>ACT/360</td><td>Float leg compounds daily SOFR in arrears, paid with a short lag</td></tr>
+<tr><td>Legacy USD LIBOR swap</td><td>Fixed semi / float 3m</td><td>30/360 / ACT/360</td><td>USD LIBOR panel publication ended after 30 June 2023</td></tr>
+<tr><td>EUR government bonds</td><td>Annual</td><td>ACT/ACT ICMA</td><td></td></tr>
+</tbody></table></div>
+${desk(`<p>In a pricing engine these belong in data, not code: a convention object (day count, roll rule, calendar, frequency, payment lag, stub type, end-of-month flag) attached to each instrument template. The classic production bugs are holiday calendar gaps (a new holiday not loaded), end-of-month rules on short months, and the stub at the front or back of an irregular schedule.</p>`)}
+${beyond(`<p>Full ISDA and SIFMA definitions include more variants (30/360 ISDA vs SIA with the February rule, ACT/365L, Business/252 for BRL). QuantLib's DayCounter and Schedule classes are a useful reference implementation when you want to check an edge case.</p>`)}
+`,
+    quiz: [
+      { type: 'num', q: '30/360 US day count from 2026-01-31 to 2026-03-31: how many days?', a: L.dayCounts['30/360 US'](L.parseDate('2026-01-31'), L.parseDate('2026-03-31')).num, tol: 0, unit: 'days', explain: 'Start 31 becomes 30. End is 31 and start is now 30, so end becomes 30. 30 x 2 + (30 - 30) = 60.' },
+      { type: 'num', q: 'A 1-year SOFR period has 365 actual days. What is the ACT/360 year fraction? (5 decimals)', a: 365 / 360, tol: 0.00001, explain: '365/360 = 1.01389. This is why a 1y ACT/360 deposit at r pays slightly more than r.' },
+      { type: 'mc', q: '2026-05-31 is a Sunday. Under modified following (weekends only), the payment date is:', opts: ['2026-06-01', '2026-05-29', '2026-05-31', '2026-06-02'], a: 1, explain: 'Following would give Monday June 1, which is in the next month, so MF steps back to Friday May 29.' },
+      { type: 'mc', q: 'Standard day count for the fixed leg of a USD SOFR OIS swap?', opts: ['30/360 semiannual', 'ACT/365F annual', 'ACT/360 annual', 'ACT/ACT ICMA semiannual'], a: 2, explain: 'Both legs of a standard USD SOFR OIS are annual ACT/360. The 30/360 semiannual fixed leg belonged to legacy LIBOR swaps.' },
+      { type: 'mc', q: 'Your bond accrued interest is off from Bloomberg by a few cents per million on some dates only. The most likely cause is:', opts: ['Wrong yield solver tolerance', 'A day count or end-of-month rule edge case, or a missing holiday', 'Wrong discount curve', 'Floating point error'], a: 1, explain: 'Accrued interest does not depend on yield or the curve. Date-specific errors point to schedule, day count or calendar logic.' }
+    ]
+  });
+
+  // ---------------- Module 3 ----------------
+  M.push({
+    id: 'm3', short: 'Curve building', title: 'Curve construction: bootstrapping and interpolation', mins: 40,
+    body: `
+${objectives(['Bootstrap discount factors from par swap rates by hand and in code', 'Explain how the interpolation choice changes forwards and risk', 'Describe OIS discounting and the multi-curve setup'])}
+<h3>What a curve is for</h3>
+<p>A curve is a function t &rarr; D(t) that reprices a chosen set of liquid instruments exactly and gives sensible values in between. Exactly is the easy part. Sensible in between is the hard part, and it is where interpolation, smoothness and risk locality trade off against each other.</p>
+<h3>Bootstrapping</h3>
+<p>Sort instruments by maturity and solve for one unknown at a time. For an annual par swap with rate S<sub>n</sub> (year fractions of 1, single curve):</p>
+${eq(`S<sub>n</sub> &Sigma;<sub>i=1..n</sub> D(i) = 1 - D(n) &nbsp;&nbsp;&rArr;&nbsp;&nbsp; D(n) = ${frac('1 - S<sub>n</sub> &Sigma;<sub>i&lt;n</sub> D(i)', '1 + S<sub>n</sub>')}`)}
+<p>The right-hand side is "fixed leg PV equals floating leg PV". With a single curve the floating leg of a spot-start swap is worth 1 - D(n), because a floating-rate note reset at the curve's own forwards is worth par. When quotes skip years (5y, then 7y), the 6y discount factor is not known; it depends on the 7y pillar through interpolation. So each step becomes a 1-D root solve: guess D(7), interpolate D(6), check that the 7y swap reprices, iterate. That is what the lab does.</p>
+${std(`<p>From 1y = 4.0% and 2y = 3.8% par: D(1) = 1/1.04 = ${n(1 / 1.04, 6)}; D(2) = (1 - 0.038 x ${n(1 / 1.04, 6)})/1.038 = ${n((1 - 0.038 / 1.04) / 1.038, 6)}.</p>`)}
+<h3>Interpolation</h3>
+<ul><li><b>Log-linear on discount factors</b> (piecewise flat instantaneous forwards). Local, positive forwards when D falls, stable risk. Forwards are step functions, so they jump at pillars.</li>
+<li><b>Linear on zero rates</b>. Looks smooth on a zero chart, but forwards f(t) = z(t) + t z'(t) pick up a term proportional to t, so they saw-tooth and can jump badly at kinks.</li>
+<li><b>Linear on discount factors</b>. Simple and wrong: forwards spike at pillars. Useful only as a failure demonstration.</li>
+<li><b>Splines and monotone convex</b>. Smoother forwards, but a bump in one quote can move the curve far away (non-local risk) unless the method is designed against it.</li></ul>
+${lab('bootstrap', ['Check that the max reprice error is effectively zero for every method. Every method fits the quotes; they disagree only in between.', 'Load "Kink, linear zero" and look at the forward line between 3y and 7y. Then switch to log-linear on the same quotes.', 'Edit one quote (say 7y up 20bp) and see how far along the curve the forward line changes under each method. That is risk locality.'])}
+<h3>Multi-curve and OIS discounting</h3>
+<p>Before 2008 one curve did both jobs: project floating coupons and discount cash flows. After the crisis, collateralised derivatives were discounted at the collateral rate (overnight index, now SOFR in USD), and term index forwards (3m LIBOR, for example) were projected off separate curves, with basis spreads between them. With the move to SOFR, USD swaps largely project and discount on the same SOFR curve again, but the framework stays: discount curve by collateral (CSA) currency and rate, projection curve by index. Single-curve formulas such as "float leg = 1 - D(n)" only hold when projection and discounting are the same curve.</p>
+${desk(`<p>In an engine the curve builder is a function from a market data snapshot (quote set, as-of time, conventions) to a curve object. Two things matter in production: determinism (the same snapshot always gives the same curve, so P&amp;L is reproducible) and speed (risk rebuilds the curve dozens of times per instrument set, Module 8). Typical choices are a global solver with Newton on all pillars at once, warm-started from the previous build.</p>`)}
+${beyond(`<p>Hagan and West (2006) compare interpolation schemes for curve construction and propose the monotone convex method. Futures-based front ends need a convexity adjustment between futures and forward rates; the size depends on rate vol and time to expiry. Turn-of-year effects are often added as explicit jumps in the overnight forward curve.</p>`)}
+`,
+    quiz: [
+      { type: 'num', q: 'With a 1y par rate of 4.0% and a 2y par rate of 4.2% (annual), what is D(2)? (6 decimals)', a: we.c.df(2), tol: 0.000002, explain: `D(1) = 1/1.04. D(2) = (1 - 0.042 D(1))/1.042 = ${n(we.c.df(2), 6)}.` },
+      { type: 'mc', q: 'Which interpolation gives piecewise flat instantaneous forward rates between pillars?', opts: ['Linear on zero rates', 'Log-linear on discount factors', 'Linear on discount factors', 'Cubic spline on par rates'], a: 1, explain: 'ln D linear in t means d(-ln D)/dt is constant on each interval, and that derivative is the instantaneous forward.' },
+      { type: 'mc', q: 'With 5y and 7y quotes only, why is bootstrapping the 7y pillar a root-solve rather than a closed form?', opts: ['Because swaps pay semiannually', 'Because the 6y discount factor is needed for the 7y annuity and depends on D(7) through interpolation', 'Because the 7y rate is quoted in bp', 'Because of convexity'], a: 1, explain: 'The unknown D(7) appears in the annuity through every interpolated date between 5y and 7y.' },
+      { type: 'mc', q: 'Why are collateralised swaps discounted at an overnight rate such as SOFR?', opts: ['Regulators require it for all trades', 'The collateral posted earns the overnight rate, so that rate is the funding cost of the position', 'Overnight rates are always lower', 'LIBOR is discontinued'], a: 1, explain: 'Discounting should match the return on the collateral that funds the position. This logic predates LIBOR cessation.' },
+      { type: 'mc', q: 'You switch interpolation from log-linear DF to a global cubic spline. What happens to the risk of a 6y swap?', opts: ['Nothing changes', 'It can spread onto distant pillars (for example 20y), because the spline is non-local', 'It all moves to the 6y pillar', 'DV01 doubles'], a: 1, explain: 'Global splines couple all pillars, so bumping a far quote changes values everywhere. Traders dislike risk that shows up in buckets they do not trade.' }
+    ]
+  });
+
+  // ---------------- Module 4 ----------------
+  M.push({
+    id: 'm4', short: 'Risk measures', title: 'Duration, convexity, DV01 and key-rate risk', mins: 40,
+    body: `
+${objectives(['Distinguish Macaulay, modified and effective duration and know when each applies', 'Compute DV01 and convexity P&L for a position', 'Explain key-rate vs bucketed par risk and hedge a bond bucket by bucket', 'Run a P&L explain and size the unexplained term'])}
+<h3>The family of first-order measures</h3>
+${eq(`D<sub>Mac</sub> = ${frac('&Sigma; t<sub>k</sub> PV<sub>k</sub>', 'P')} &nbsp;&nbsp; D<sub>mod</sub> = ${frac('D<sub>Mac</sub>', '1 + y/m')} = -${frac('1', 'P')}${frac('dP', 'dy')} &nbsp;&nbsp; DV01 = -${frac('dP', 'dy')} x 0.0001`)}
+<p>Macaulay duration is the PV-weighted average time of the cash flows, in years. Modified duration is the percentage price sensitivity to the bond's own yield. DV01 is the money version. Effective duration is computed by bumping a curve and repricing with the full model, which is the only version that works for bonds whose cash flows depend on rates (callables, MBS, Module 7).</p>
+${std(`<p>A 10y 5% semiannual bond at par: Macaulay ${n(par10.mac, 3)}, modified ${n(par10.mod, 3)}, convexity ${n(par10.conv, 1)}, DV01 ${n(par10.dv01, 4)} per 100 face, so $${n(par10.dv01 * 1e5, 0)} per $10mm. A 30y zero at 4.5%: modified ${n(z30.mod, 2)}, convexity ${n(z30.conv, 0)}.</p>`)}
+<h3>Convexity</h3>
+${eq(`${frac('&Delta;P', 'P')} &asymp; -D<sub>mod</sub> &Delta;y + &frac12; C (&Delta;y)<sup>2</sup>, &nbsp;&nbsp; C = ${frac('1', 'P')}${frac('d<sup>2</sup>P', 'dy<sup>2</sup>')}`)}
+<p>For option-free bonds, convexity is positive: you gain more on a rally than you lose on a sell-off of the same size. It is not free, because the market prices it into yields. For the same duration, a bond with spread-out cash flows (a barbell, or a coupon bond) has more convexity than a zero, because convexity grows with the dispersion of cash-flow times around the duration.</p>
+${lab('pnl', ['Start with "Normal day". Delta alone explains nearly everything. Then try "Big day".', 'Load the 30y preset: a 100bp move leaves a large unexplained piece with delta only. This is why P&L explain reports include a gamma term.', 'Note the unexplained after delta + gamma is third order, so it grows with the cube of the move.'])}
+<h3>Key rates and buckets</h3>
+<p>A single DV01 assumes a parallel shift. Real curves twist. Two standard ways to split risk by maturity:</p>
+<ul><li><b>Key-rate DV01</b>: bump the zero curve with tent-shaped shifts centred at chosen tenors (here 2, 5, 10, 30). The tents add to a parallel shift, so key rates add up to parallel DV01 to first order.</li>
+<li><b>Bucketed par DV01</b>: bump each input quote by 1bp and rebuild the curve. Risk is then expressed in the instruments you actually hedge with. A par swap at a pillar tenor has risk only in its own bucket, which makes hedge ratios a simple division.</li></ul>
+<p>The two disagree in shape: zero-rate risk of a coupon bond spreads across the coupon dates, while par-rate risk is concentrated near maturity and can even be slightly negative at shorter buckets. Neither is wrong. They are the same sensitivity in different coordinates, related by the Jacobian of zero rates with respect to par quotes (Module 8).</p>
+${lab('keyrate', ['Compare "10y bond (on a pillar)" with "4y bond (between pillars)": the 4y bond splits its bucket risk between 3y and 5y according to the interpolation.', 'Check that the sum of key rates is close to the parallel zero DV01, and the sum of buckets is close to the parallel par DV01.', 'Read the hedge table. Each hedge is the bond\'s bucket DV01 divided by a 1mm par swap\'s DV01 in that bucket.'])}
+${desk(`<p>In your P&amp;L system, the daily risk report and the P&amp;L explain are two views of the same Taylor expansion: P&amp;L &asymp; &Sigma; DV01<sub>i</sub> &Delta;q<sub>i</sub> + &frac12; &Sigma; &Gamma;<sub>ij</sub> &Delta;q<sub>i</sub>&Delta;q<sub>j</sub> + carry + theta + new trades. A large unexplained residual usually means a missing risk factor, stale risk from the wrong snapshot time, or a booking problem, rather than a big third-order term.</p>`)}
+${beyond(`<p>Ho (1992) introduced key-rate durations. Principal component analysis of curve changes typically finds that level, slope and curvature explain most daily variance; PCA-based hedging uses those factors instead of buckets. Cross-gamma between buckets matters for books with options.</p>`)}
+`,
+    quiz: [
+      { type: 'num', q: 'A semiannual bond has Macaulay duration 8.00 years at a 6% yield. Modified duration?', a: 8 / 1.03, tol: 0.001, explain: '8 / (1 + 0.06/2) = 7.767.' },
+      { type: 'num', q: 'DV01 in dollars of $10mm face of a 10y 5% semiannual bond priced at par?', a: par10.dv01 * 1e5, tol: 2, unit: '$', explain: `Modified duration ${n(par10.mod, 4)} x price 100 x 0.0001 = ${n(par10.dv01, 5)} per 100, times 100,000 = $${n(par10.dv01 * 1e5, 0)}.` },
+      { type: 'num', q: 'Same position: convexity is about 73.6. How much convexity P&L (in $) do you earn on a 100bp move in either direction?', a: 0.5 * par10.conv * 1e-4 * 1e7, tol: 150, unit: '$', explain: `0.5 x ${n(par10.conv, 2)} x (0.01)^2 x $10mm = $${n(0.5 * par10.conv * 1e-4 * 1e7, 0)}.` },
+      { type: 'mc', q: 'Same duration, same yield: which has more convexity?', opts: ['A zero-coupon bond', 'A coupon bond (or a barbell)', 'They are identical', 'Depends only on price'], a: 1, explain: 'Convexity rises with the dispersion of cash-flow times around the duration. A zero has none.' },
+      { type: 'mc', q: 'A 10y par swap is in your hedge set as the 10y pillar. Under bucketed par risk with log-linear interpolation, where is its risk?', opts: ['Spread across all buckets up to 10y', 'Only in the 10y bucket', 'In 7y and 10y equally', 'In the 30y bucket'], a: 1, explain: 'Bumping any other quote leaves the 10y par rate unchanged by construction, so this swap\'s value does not move. All its sensitivity sits in its own bucket.' },
+      { type: 'mc', q: 'Your daily P&L explain shows a large unexplained residual on a quiet day. Most likely cause?', opts: ['Third-order convexity', 'A risk-factor or snapshot mismatch, or a booking issue', 'Day count error', 'Rounding'], a: 1, explain: 'On a quiet day higher-order terms are tiny, so the residual points to process problems: wrong snapshot, missing factor, trade amendments.' }
+    ]
+  });
+
+  // ---------------- Module 5 ----------------
+  M.push({
+    id: 'm5', short: 'Swaps', title: 'Interest rate swaps', mins: 30,
+    body: `
+${objectives(['Value a spot or forward-starting swap off a curve', 'Express the par rate as an annuity-weighted average of forwards', 'Size swap PV01 and explain SOFR compounding in arrears'])}
+<p>A vanilla swap exchanges fixed payments K &tau;<sub>i</sub> for floating payments L<sub>i</sub> &tau;<sub>i</sub>. With one curve doing projection and discounting:</p>
+${eq(`PV<sub>payer</sub> = N [ (D(T<sub>0</sub>) - D(T<sub>n</sub>)) - K A ], &nbsp;&nbsp; A = &Sigma; &tau;<sub>i</sub> D(T<sub>i</sub>), &nbsp;&nbsp; S = ${frac('D(T<sub>0</sub>) - D(T<sub>n</sub>)', 'A')}`)}
+<p>So PV<sub>payer</sub> = N A (S - K). The annuity is the swap's natural unit: an off-market swap is worth the rate difference times the annuity, and PV01 &asymp; N A x 1bp. Writing the float leg as &Sigma; &tau;<sub>i</sub> f<sub>i</sub> D(T<sub>i</sub>) shows S is a weighted average of forward rates, with weights &tau;<sub>i</sub>D(T<sub>i</sub>)/A.</p>
+${std(`<p>$100mm 10y payer, A = 8.0, par rate 4.00%, fixed rate 3.75%: PV = 100mm x 8.0 x 0.0025 = $2.0mm. PV01 &asymp; 100mm x 8.0 x 0.0001 = $80,000 per bp.</p>`)}
+${lab('swap', ['The "Check" stat confirms PV = N x A x (F - K) for any curve and tenor.', 'Set the fixed rate equal to the par rate shown and the PV goes to zero.', 'Load "5y into 5y forward": a forward-starting swap has the same structure with D(T0) &lt; 1. Its annuity is smaller because the payments are further out.', 'Move the quote shift slider and compare the P&L with PV01 x shift.'])}
+<h3>SOFR legs</h3>
+<p>A SOFR floating coupon is the daily compounded overnight rate over the period, known only at the end ("in arrears"), so payment is lagged a couple of business days. Valued on the SOFR curve, a compounded-in-arrears coupon from T<sub>i-1</sub> to T<sub>i</sub> is worth D(T<sub>i-1</sub>) - D(T<sub>i</sub>) (ignoring the payment lag), the same telescoping result as before. Once a period has started, the realised fixings so far are known and only the remainder is projected, which is where engines need a fixings store.</p>
+${desk(`<p>Swap engines spend more code on schedules, fixings and cash-flow generation than on the PV formula. Typical P&amp;L breaks come from a missing fixing, a stub period, or a payment lag. For risk, a swap's sensitivity to the quotes it was built from is near-diagonal, which is why swap books are usually reported in par buckets.</p>`)}
+${beyond(`<p>Cross-currency swaps add notional exchange and FX basis; basis swaps (SOFR vs Fed Funds, or term SOFR) carry spread curves. Swap spreads (swap rate minus Treasury yield of the same tenor) have been negative at long tenors in USD for years, usually attributed to balance sheet costs of holding Treasuries.</p>`)}
+`,
+    quiz: [
+      { type: 'num', q: '$50mm 5y receiver swap: you receive 4.20%, the par rate is 4.00%, the annuity is 4.45. PV in $?', a: 50e6 * 4.45 * 0.002, tol: 100, unit: '$', explain: 'Receiver PV = N A (K - S) = 50mm x 4.45 x 0.0020 = $445,000.' },
+      { type: 'mc', q: 'You pay fixed on a swap. Rates rise 10bp across the curve. Your PV:', opts: ['Rises', 'Falls', 'Is unchanged', 'Rises only if the swap is in the money'], a: 0, explain: 'Paying fixed is like being short a fixed-rate bond: higher rates help you.' },
+      { type: 'mc', q: 'The par swap rate is best described as:', opts: ['The simple average of forward rates', 'The annuity-weighted average of forward rates over the swap', 'The yield of a Treasury with the same maturity', 'The final forward rate'], a: 1, explain: 'S = sum(tau_i f_i D_i)/sum(tau_i D_i).' },
+      { type: 'num', q: 'Single curve: D(1) = 0.96, D(6) = 0.80, and the annuity from 1y to 6y is 4.40. What is the 1y-into-5y forward swap rate, in %?', a: (0.96 - 0.80) / 4.40 * 100, tol: 0.001, unit: '%', explain: '(0.96 - 0.80)/4.40 = 3.636%.' },
+      { type: 'mc', q: 'Why is a SOFR coupon paid with a lag of a couple of days after the period end?', opts: ['Settlement convention for bonds', 'The compounded rate is only known after the last overnight fixing is published', 'Because of the day count', 'To earn extra interest'], a: 1, explain: 'In arrears compounding needs every daily fixing, the last of which is published the next business day.' }
+    ]
+  });
+
+  // ---------------- Module 6 ----------------
+  M.push({
+    id: 'm6', short: 'Swaptions and vol', title: 'Swaptions and rates volatility', mins: 40,
+    body: `
+${objectives(['Price a European swaption under Black and Bachelier with the annuity as numeraire', 'Convert between normal and lognormal vol and explain why desks quote normal vol', 'Describe smile, SABR and the cap vs swaption distinction'])}
+<h3>The annuity measure</h3>
+<p>A payer swaption gives the right to enter a payer swap at strike K at expiry T. Its payoff is N A(T) max(S(T) - K, 0). Using the annuity as numeraire makes the forward swap rate a martingale, so the price is N A(0) E[max(S(T) - K, 0)]. The whole problem reduces to a model for one rate under one measure.</p>
+${eq(`Black: N A [F N(d<sub>1</sub>) - K N(d<sub>2</sub>)], &nbsp; d<sub>1,2</sub> = ${frac('ln(F/K) &plusmn; &frac12;&sigma;<sub>B</sub><sup>2</sup>T', '&sigma;<sub>B</sub>&radic;T')}`)}
+${eq(`Bachelier: N A [(F - K) N(d) + &sigma;<sub>N</sub>&radic;T n(d)], &nbsp; d = ${frac('F - K', '&sigma;<sub>N</sub>&radic;T')}`)}
+${std(`<p>ATM under Bachelier, the price is N A &sigma;<sub>N</sub>&radic;T / &radic;(2&pi;) &asymp; 0.4 N A &sigma;<sub>N</sub>&radic;T. With N = $100mm, A = 8, &sigma;<sub>N</sub> = 100bp, T = 1: $${n(atm * 8e8, 0)}. The matching Black vol at F = 4% is ${n(100 * L.impliedBlack(0.04, 0.04, 1, atm), 2)}%, close to &sigma;<sub>N</sub>/F = 25%.</p>`)}
+<h3>Why normal vol</h3>
+<p>Rate changes have historically looked closer to proportional-to-nothing (normal) than proportional-to-the-level (lognormal), especially at low levels. Black cannot price a forward or strike at or below zero, which became a hard blocker in EUR, JPY and CHF in the 2010s. Quoting in bp vol is also more stable: a 100bp normal vol is a 25% Black vol at 4% and a 100% Black vol at 1%, for roughly the same daily moves. Shifted lognormal (Black on F + shift) is the halfway house.</p>
+${lab('swaption', ['On "1y x 10y ATM", check that payer minus receiver equals A(F - K), which is zero at the money. Parity does not depend on the model.', 'Look at the chart: a flat normal vol implies a downward-sloping Black vol across strikes. A "flat" smile in one model is a skew in the other.', 'Load "Negative rates" and see what happens to Black.'])}
+<h3>Smile, SABR, and what else is on a rates vol desk</h3>
+<p>Market vols vary by expiry, underlying tenor and strike: a vol cube. SABR (Hagan, Kumar, Lesniewski and Woodward, 2002) is the standard per-expiry smile parametrisation, with parameters alpha (level), beta (backbone, between normal at 0 and lognormal at 1), rho (skew) and nu (vol of vol). Desks usually fix beta and calibrate the rest per expiry-tenor point. Its closed-form approximation can produce negative densities for low strikes at long expiries, which led to variants and arbitrage-free reformulations.</p>
+<p><b>Caps vs swaptions.</b> A cap is a strip of caplets, each an option on one forward rate, priced with its own vol. A swaption is one option on an average of forward rates. A cap's value depends only on caplet vols; a swaption's depends on correlation between forwards. That is why the two markets are calibrated separately and why term-structure models (Hull-White, LMM) are needed to price products depending on both.</p>
+${desk(`<p>For an options data or risk system, the core data structure is the vol cube keyed by (expiry, tenor, strike or moneyness), plus a calibrated model per slice. Greeks to report: delta (in DV01 terms against the forward), vega in bp of normal vol, gamma, and theta. A common bug is mixing vol conventions between sources (one vendor gives Black, the other normal) or quoting moneyness as absolute strike in one place and as a spread to ATM in another.</p>`)}
+${beyond(`<p>Bermudan swaptions need a term-structure model: one-factor Hull-White (1990) is the workhorse, calibrated to the co-terminal European swaptions; the LIBOR Market Model (Brace, Gatarek and Musiela, 1997) is the multi-factor alternative. Callable bonds in Module 7 are the same problem.</p>`)}
+`,
+    quiz: [
+      { type: 'num', q: 'ATM payer, Bachelier: N = $50mm, A = 4.5, normal vol 90bp, expiry 2y. Premium in $?', a: L.bachelier(0.04, 0.04, 2, 0.009) * 4.5 * 50e6, tol: 500, unit: '$', explain: `0.009 x sqrt(2) / sqrt(2 pi) x 4.5 x 50mm = $${n(L.bachelier(0.04, 0.04, 2, 0.009) * 4.5 * 50e6, 0)}.` },
+      { type: 'mc', q: 'Forward swap rate 2.0%, ATM normal vol 80bp. Roughly what Black vol?', opts: ['8%', '40%', '80%', '1.6%'], a: 1, explain: 'sigma_B is approximately sigma_N / F = 0.0080 / 0.020 = 40%.' },
+      { type: 'mc', q: 'Payer minus receiver swaption at the same strike equals:', opts: ['Zero always', 'N A (F - K), in any model', 'The Black vega', 'Only true under Bachelier'], a: 1, explain: 'Put-call parity: the difference is a forward-starting swap at K, worth N A (F - K), independent of the vol model.' },
+      { type: 'mc', q: 'Which product\'s price depends on the correlation between forward rates?', opts: ['A caplet', 'A cap', 'A European swaption', 'A FRA'], a: 2, explain: 'The swap rate is an average of forwards, so its vol depends on how they co-move. A cap is a sum of independent single-forward options.' },
+      { type: 'mc', q: 'In SABR, the beta parameter mainly controls:', opts: ['Vol of vol', 'Correlation between rate and vol', 'The backbone: how ATM vol moves as the forward moves (normal at 0, lognormal at 1)', 'The ATM vol level'], a: 2, explain: 'Beta sets the CEV exponent. Rho sets the skew, nu the curvature, alpha the level.' }
+    ]
+  });
+
+  // ---------------- Module 7 ----------------
+  M.push({
+    id: 'm7', short: 'Spreads, OAS, futures', title: 'Spreads, OAS and the Treasury futures basis', mins: 45,
+    body: `
+${objectives(['Compute and compare G-spread, I-spread, Z-spread and OAS', 'Explain negative convexity in callables and how a short-rate tree values the call', 'Find the cheapest-to-deliver Treasury using conversion factors and implied repo'])}
+<h3>Spread measures, from crude to model-based</h3>
+<ul><li><b>G-spread</b>: bond yield minus an interpolated government yield at the same maturity.</li>
+<li><b>I-spread</b>: bond yield minus the swap rate at the same maturity (compounding matched).</li>
+<li><b>Z-spread</b>: the constant spread s over the zero curve such that &Sigma; CF<sub>k</sub> D(t<sub>k</sub>) e<sup>-s t<sub>k</sub></sup> = dirty price. It uses the whole curve, so it is the right "credit plus liquidity" measure for a bullet bond.</li>
+<li><b>Asset swap spread</b>: the spread over the floating index on a package of bond plus swap that turns the bond's fixed coupons into floating.</li>
+<li><b>OAS</b>: the spread over a rate model's short rates such that the model price, including embedded options, equals the market price. For a bullet bond with no options, OAS equals Z-spread.</li></ul>
+${lab('spreads', ['On a steep curve, a long bond\'s I-spread and Z-spread differ noticeably, because the yield is a blend of the whole curve while the swap rate is one point.', 'Flip to the inverted curve and see the gap change sign.'])}
+<h3>Callable bonds and OAS</h3>
+<p>An issuer's call is an option the investor has sold. When rates fall, the bond's price is capped near the call price: the investor gets less upside. That is <b>negative convexity</b>. Z-spread treats the cash flows as fixed, so it overstates the compensation. OAS takes out the option value:</p>
+${eq('Z-spread - OAS &asymp; option cost (in spread terms)')}
+<p>The lab uses a Ho-Lee binomial tree (Ho and Lee, 1986): short rates r(i,j) = &theta;<sub>i</sub> + &sigma;&radic;&Delta;t (2j - i), with each &theta;<sub>i</sub> solved forward so the tree reprices the bootstrapped discount factors exactly. Valuing backward, at each call date the node value is min(continuation, call price). The OAS is the shift to all short rates that makes the root equal the market price. With &sigma; = 0 the tree is deterministic, there is no option value, and OAS collapses to the Z-spread.</p>
+${lab('oas', ['"Zero vol" preset: OAS equals Z-spread, option cost is zero.', '"Vol doubled": the call is worth more, so OAS falls. OAS is model- and vol-dependent; always quote it with the vol assumption.', 'Look at the chart: the callable price flattens as rates fall (left side) and effective convexity turns negative.'])}
+<h3>Treasury futures and the cheapest-to-deliver</h3>
+<p>A Treasury future lets the short deliver any bond from a basket. To make different coupons comparable, each bond's invoice price is futures price x conversion factor (CF) + accrued. The CF is the price per 1 of face of that bond at a 6% yield (with maturity rounded down to the quarter). Because the 6% normalisation is not the market yield, some bond is always cheapest to deliver: the one that costs least to buy relative to what you receive on delivery.</p>
+${eq(`Gross basis = P - F x CF, &nbsp;&nbsp; Implied repo = ${frac('F x CF + coupon income - P', 'P')} x ${frac('360', 'days')}`)}
+<p>The CTD is the bond with the highest implied repo (equivalently, the lowest net basis after carry). When yields are below 6%, the CF penalises long-duration bonds less than the market does, which tends to make the shortest-duration bond the CTD; above 6% the longest-duration bond tends to be CTD.</p>
+${lab('futures', ['Raise the futures price ("Futures rich"): implied repo rises for every bond, and cash-and-carry (buy bond, sell future) looks attractive if it beats the repo rate.', 'Edit Bond 3\'s price down by half a point and see if it becomes CTD.'])}
+${desk(`<p>Futures risk is usually reported as CTD-equivalent DV01: futures DV01 &asymp; CTD DV01 / CF. That approximation breaks when the CTD is close to switching, because the short's delivery option then has real value. Basis traders watch net basis and implied repo against actual repo on the CTD, and the switch option, around each roll.</p>`)}
+${beyond(`<p>Mortgage-backed securities carry a prepayment option exercised imperfectly by borrowers, so OAS there needs a prepayment model on top of the rate model, and different dealers' OAS on the same pool can differ widely. Futures delivery also includes timing and end-of-month options (the "wildcard"), which the simplified lab ignores.</p>`)}
+`,
+    quiz: [
+      { type: 'mc', q: 'For a non-callable bullet bond, OAS compared with Z-spread is:', opts: ['Always lower', 'Always higher', 'Equal, apart from model discretisation', 'Undefined'], a: 2, explain: 'With no option, the model has nothing to subtract. The tree with any vol reprices the curve, so a fixed spread gives the Z-spread.' },
+      { type: 'mc', q: 'A callable bond has Z-spread 140bp and OAS 95bp at 100bp vol. If you raise the vol assumption to 130bp, OAS:', opts: ['Rises', 'Falls', 'Is unchanged', 'Equals Z-spread'], a: 1, explain: 'Higher vol means the short call is worth more, so more of the spread is "option cost" and less is OAS.' },
+      { type: 'mc', q: 'Why does a callable bond show negative convexity at low rates?', opts: ['Its coupon is low', 'The issuer\'s call caps price appreciation when rates fall', 'It has a long maturity', 'Because OAS is negative'], a: 1, explain: 'As rates fall the bond is increasingly likely to be called at par, so its price stops rising like a bullet\'s.' },
+      { type: 'num', q: 'Bond price 99.50, futures 112.00, CF 0.8900, 90 days, coupon income over the period 1.00. Implied repo in %? (simple, 360 basis)', a: (112 * 0.89 + 1 - 99.5) / 99.5 * 360 / 90 * 100, tol: 0.01, unit: '%', explain: `(112 x 0.89 + 1.00 - 99.50)/99.50 x 360/90 = ${n(((112 * 0.89 + 1 - 99.5) / 99.5 * 4) * 100, 3)}%.` },
+      { type: 'mc', q: 'With yields well below 6%, which basket bond tends to be CTD?', opts: ['Highest duration', 'Lowest duration', 'Highest coupon', 'The on-the-run'], a: 1, explain: 'Below the 6% normalisation, conversion factors overstate long bonds\' value relative to market, making short-duration bonds cheapest to deliver.' }
+    ]
+  });
+
+  // ---------------- Module 8 ----------------
+  M.push({
+    id: 'm8', short: 'Risk systems', title: 'Inside a pricing and risk system', mins: 35,
+    body: `
+${objectives(['Lay out the data flow from market data to P&L and risk', 'Compare bump-and-reval, Jacobian transforms and AAD for computing risk', 'Name the tests and invariants that catch real bugs'])}
+<h3>The pipeline</h3>
+<pre class="flow">market quotes + conventions --&gt; snapshot (as-of, id)
+        |                               |
+   curve builder ---------------&gt; curve set (discount, projection, vol cube)
+        |                               |
+trades + static data --&gt; cash-flow generation --&gt; pricer --&gt; PV, greeks
+                                                       |
+                            P&amp;L = PV(t1) - PV(t0) + cash; explain vs risk(t0)</pre>
+<p>Every number a desk sees should be reproducible from a snapshot id and a trade-set version. If you can't rebuild yesterday's P&amp;L exactly, you can't explain it.</p>
+<h3>Computing risk</h3>
+<ul><li><b>Bump and revalue</b>: for each of n quotes, bump, rebuild curves, reprice the book. Cost is about 2n full revaluations for central differences (the lab below shows the count). Simple, model-agnostic, and the reference for validating anything faster.</li>
+<li><b>Jacobian transform</b>: compute sensitivities to zero rates (or discount factors) cheaply per trade, then convert to par buckets with the curve's Jacobian J = &part;z/&part;q, computed once per curve build: &part;PV/&part;q = (&part;PV/&part;z) J. That turns n rebuilds per trade into one matrix product per book.</li>
+<li><b>AAD</b> (adjoint algorithmic differentiation): run the pricer backward to get all first-order sensitivities for a cost of a small multiple (often quoted as 3 to 10x) of one valuation, independent of the number of inputs. Giles and Glasserman (2006) popularised it in finance. Costs: memory for the tape, and engineering effort around solvers and branching code (handle root-finders with the implicit function theorem rather than differentiating iterations).</li></ul>
+${lab('riskengine', ['Load "DV01-flat, still curve risk": the parallel DV01 is near zero, yet the buckets show the book is long 5-7y and short 10y. Flat DV01 is not flat risk.', 'Switch interpolation to linear zero and watch the bond\'s risk redistribute between buckets. Same trades, same quotes, different risk report.', 'Read "Curve rebuilds" and "Instrument revals". Now imagine 50 quotes, 4 curves and 200,000 trades.'])}
+<h3>Tests that catch real bugs</h3>
+<ul><li><b>Repricing</b>: every curve instrument reprices to its quote within tolerance after a build.</li>
+<li><b>Parity and identities</b>: payer - receiver = forward swap; par swap PV = 0; bullet OAS = Z-spread; key rates sum to parallel.</li>
+<li><b>Finite difference vs analytic</b>: compare AAD or analytic greeks with bumped ones on a sample.</li>
+<li><b>Golden files</b>: trades priced against a vendor or a frozen prior version, with a diff report on release.</li>
+<li><b>P&amp;L explain residual</b> as a production monitor: a sudden jump flags data or code problems before traders do.</li></ul>
+${desk(`<p>This is the system you've already built, so in interviews connect each choice to a trade-off: why you snapshot (reproducibility vs freshness), why you cache curves (latency vs memory), where you put the Jacobian (curve service vs pricer), and how you scaled the risk run (distributed bump-and-reval vs AAD). In Python/Java shops, a common design is a JVM or C-extension pricing core with Python orchestration (Dagster or similar) for batch risk, and a streaming path for intraday P&amp;L.</p>`)}
+${beyond(`<p>XVA (CVA, FVA, MVA) adds counterparty, funding and margin costs, computed by Monte Carlo over the whole portfolio, and is the main driver of AAD adoption at banks. Regulatory capital (FRTB) requires sensitivities in prescribed buckets, which is another reason risk systems keep a Jacobian layer for coordinate changes.</p>`)}
+`,
+    quiz: [
+      { type: 'num', q: 'A curve has 20 quotes. Central-difference bucketed risk by full rebuild: how many curve builds (including base)?', a: 41, tol: 0, explain: '2 per quote plus the base: 2 x 20 + 1 = 41.' },
+      { type: 'mc', q: 'What is the main advantage of AAD for first-order risk?', opts: ['No code changes needed', 'Cost is roughly constant in the number of inputs', 'It gives exact second-order greeks', 'It uses less memory than bumping'], a: 1, explain: 'One backward pass gives every input sensitivity. Memory use is usually higher, not lower.' },
+      { type: 'mc', q: 'You have per-trade zero-rate sensitivities. To report par-bucket risk you:', opts: ['Rebuild the curve per bucket per trade', 'Multiply by the curve Jacobian dz/dq once per book', 'Divide by duration', 'Sum them'], a: 1, explain: 'dPV/dq = dPV/dz x dz/dq. The Jacobian is per curve build, shared by every trade.' },
+      { type: 'mc', q: 'A book shows parallel DV01 of zero. Which is true?', opts: ['It has no rate risk', 'It can still have large curve (twist) risk', 'It has no convexity', 'It cannot lose money on rates'], a: 1, explain: 'Long 5y and short 10y in DV01-neutral size loses money when the curve flattens.' },
+      { type: 'mc', q: 'Which test is most likely to catch a broken interpolation change?', opts: ['Par swap PV equals zero at pillars', 'Curve instruments reprice', 'Comparing bucketed risk and off-pillar prices against a golden file', 'Put-call parity'], a: 2, explain: 'Every interpolation reprices the pillars exactly, so only off-pillar values and risk reveal the change.' }
+    ]
+  });
+
+  // ---------------- Module 9: worked example ----------------
+  M.push({
+    id: 'm9', short: 'Worked example', title: 'Worked example: curve to price to risk, by hand', mins: 30,
+    body: `
+${objectives(['Run the full chain on a whiteboard: bootstrap, price, yield, duration, spread, risk'])}
+<p>This is the sequence an interviewer often walks through. Work each step on paper, then type your answer. Annual par swap quotes, year fraction 1:</p>
+<div class="tbl-wrap"><table class="tbl compact"><thead><tr><th>Tenor</th><th>1y</th><th>2y</th><th>3y</th></tr></thead><tbody><tr><td>Par rate</td><td>4.00%</td><td>4.20%</td><td>4.30%</td></tr></tbody></table></div>
+<p>The instrument: a 3-year bond, 5% annual coupon, settling on a coupon date. The market dirty price is 101.50.</p>
+<ol class="steps"><li>Bootstrap D(1), D(2), D(3).</li><li>Read off the 3y zero rate (continuous) and the 2y-to-3y simple forward.</li><li>Price the bond on the curve (no spread).</li><li>Find the yield that reproduces that curve price, and the modified duration at that yield.</li><li>Find the Z-spread that reproduces the market price of 101.50.</li><li>Compute the par DV01 per 100 face by bumping all three quotes 1bp.</li></ol>
+${desk(`<p>Notice how few numbers it takes to fully define the problem, and how each step is a function of the previous one. In code this is exactly the call graph: quotes &rarr; curve &rarr; PV &rarr; risk. In an interview, talk through the dependencies and where you would cache.</p>`)}
+`,
+    quiz: [
+      { type: 'num', q: 'Step 1a: D(1)? (6 decimals)', a: we.c.df(1), tol: 0.000002, explain: `1/1.04 = ${n(we.c.df(1), 6)}.` },
+      { type: 'num', q: 'Step 1b: D(2)? (6 decimals)', a: we.c.df(2), tol: 0.000002, explain: `(1 - 0.042 x ${n(we.c.df(1), 6)})/1.042 = ${n(we.c.df(2), 6)}.` },
+      { type: 'num', q: 'Step 1c: D(3)? (6 decimals)', a: we.c.df(3), tol: 0.000002, explain: `(1 - 0.043 x (D1 + D2))/1.043 = (1 - 0.043 x ${n(we.c.df(1) + we.c.df(2), 6)})/1.043 = ${n(we.c.df(3), 6)}.` },
+      { type: 'num', q: 'Step 2a: 3y continuously compounded zero rate, in %?', a: we.c.zero(3) * 100, tol: 0.001, unit: '%', explain: `-ln(${n(we.c.df(3), 6)})/3 = ${n(we.c.zero(3) * 100, 4)}%.` },
+      { type: 'num', q: 'Step 2b: simple forward from 2y to 3y, in %?', a: we.c.fwd(2, 3) * 100, tol: 0.001, unit: '%', explain: `D(2)/D(3) - 1 = ${n(we.c.fwd(2, 3) * 100, 4)}%. Above the 3y par rate, as expected on an upward curve.` },
+      { type: 'num', q: 'Step 3: bond price on the curve?', a: we.pv, tol: 0.002, explain: `5 x D(1) + 5 x D(2) + 105 x D(3) = ${n(we.pv, 4)}.` },
+      { type: 'num', q: 'Step 4a: annual yield that gives that price, in %?', a: we.ytm * 100, tol: 0.002, unit: '%', explain: `Solve 5/(1+y) + 5/(1+y)^2 + 105/(1+y)^3 = ${n(we.pv, 4)}: y = ${n(we.ytm * 100, 4)}%. Slightly below the 3y par rate because of the coupon effect on an upward curve.` },
+      { type: 'num', q: 'Step 4b: modified duration at that yield?', a: we.risk.mod, tol: 0.002, explain: `Macaulay ${n(we.risk.mac, 4)} / (1 + y) = ${n(we.risk.mod, 4)}.` },
+      { type: 'num', q: 'Step 5: Z-spread for a dirty price of 101.50, in bp (continuous)?', a: we.z * 1e4, tol: 0.2, unit: 'bp', explain: `Solve sum CF D(t) exp(-s t) = 101.50: s = ${n(we.z * 1e4, 2)}bp. Price is below the curve price, so the spread is positive.` },
+      { type: 'num', q: 'Step 6: par DV01 per 100 face (price fall for +1bp on all three quotes)?', a: we.pardv01, tol: 0.0003, explain: `Rebuild the curve at +1bp and -1bp, reprice, halve the difference: ${n(we.pardv01, 5)}. Compare with modified duration x price x 1bp = ${n(we.risk.mod * we.pv * 1e-4, 5)}; the small gap is because par-rate bumps do not move zero rates exactly 1bp.` }
+    ]
+  });
+
+  // ---------------- Module 10: interview drill ----------------
+  const qa = (q, a) => `<details class="qa"><summary>${q}</summary><div>${a}</div></details>`;
+  M.push({
+    id: 'm10', short: 'Interview drill', title: 'Interview drill', mins: 45,
+    body: `
+${objectives(['Answer the common conceptual, design and coding prompts for rates-focused SWE and quant-dev roles in two minutes each'])}
+<p>Say the answer out loud before opening each card. The cards give a model answer, not the only one.</p>
+<h3>Concepts</h3>
+${qa('What is the duration of a floating-rate note just after a reset?', '<p>About the time to the next reset (for example 0.25y on a quarterly note). After reset, the next coupon is fixed and the note will be worth par at the next reset date, so it behaves like a zero to that date. Credit spread duration is a separate matter: the fixed spread makes spread duration close to the full maturity.</p>')}
+${qa('Why does a bond trade at a premium when its coupon is above its yield?', '<p>Each coupon pays more than the market requires for the risk. The buyer pays upfront for the stream of excess coupons, and that premium amortises toward par as the bond ages.</p>')}
+${qa('Why is the forward curve above the zero curve when the curve slopes up?', '<p>The zero rate to t is the average of instantaneous forwards up to t: z(t) = (1/t) integral of f. If the average is rising, the marginal value (the forward) must be above it. f(t) = z(t) + t z\'(t).</p>')}
+${qa('Is convexity free money?', '<p>No. Long convexity gains on large moves either way, but the market prices it: more convex bonds trade at lower yields. You are long convexity and short theta, like long gamma in options. Whether it pays depends on realised vs implied (priced-in) vol.</p>')}
+${qa('Explain the cheapest-to-deliver and why it matters for futures risk.', '<p>The short picks which bond to deliver; they pick the one with the highest implied repo (lowest net basis). Futures DV01 follows the CTD (about CTD DV01 / CF). When two bonds are close, the CTD can switch with a rate move, so the future\'s duration jumps and the short\'s switch option has value, which makes the future trade slightly cheap.</p>')}
+${qa('Why did the market move from Black vol to normal vol for rates?', '<p>Black needs positive forwards and strikes, which failed in negative-rate markets. Normal vol is more stable across rate levels, so quotes and risk are easier to compare over time. Shifted Black is still used in some contexts.</p>')}
+${qa('What is the difference between Z-spread and OAS?', '<p>Z-spread is a constant spread over the zero curve that reprices fixed cash flows. OAS is the spread over a rate model\'s paths, so it removes the value of embedded options. For an option-free bond they match. OAS depends on the model and vol.</p>')}
+${qa('What does a payer swaption buyer want?', '<p>Higher swap rates at expiry, or higher vol before then. Long payer is long vega and positive delta to the forward swap rate (it gains if rates rise).</p>')}
+<h3>System design</h3>
+${qa('Design an intraday P&L and risk service for a rates book.', '<p>Inputs: trades (event-sourced, versioned), market data ticks, conventions and static data. Snapshot market data on a cadence (or on material change) with an id; curve service builds curves and Jacobians per snapshot and caches them by id. Pricing workers partitioned by trade set compute PV and zero-rate sensitivities; risk is mapped to buckets with the Jacobian. P&amp;L = PV(now) - PV(start of day) + cash and fees, with explain from start-of-day risk times quote changes; residual monitored. Persistence to a columnar store (Delta Lake works) for history and audit. Key trade-offs: latency vs consistency (all trades priced off the same snapshot), recomputation cost (incremental on trade or market changes), and reproducibility (everything addressable by snapshot and trade versions).</p>')}
+${qa('Your bucketed risk changed overnight but no trades changed. How do you debug?', '<p>Diff inputs first: snapshot quotes, curve config (instrument set, interpolation, turn-of-year settings), conventions, holiday calendars, code version. Rebuild yesterday with today\'s code and today with yesterday\'s config to split code vs data. Check that the curve instruments still reprice; compare off-pillar DFs; recompute risk by bump for a sample trade to separate a Jacobian bug from a pricing change. Also consider roll-down: trades aging across bucket boundaries move risk between buckets even with flat markets.</p>')}
+${qa('How would you scale bucketed risk for 200k swaps across 4 curves and 60 quotes?', '<p>Bump-and-reval needs about 2 x 60 x 4 curve rebuilds and 480 portfolio revaluations. Instead, compute per-trade sensitivities to discount factors or zero rates at pillar or cash-flow dates (cheap, near analytic for linear products), aggregate by date, and apply the curve Jacobians. Use AAD for anything nonlinear. Parallelise by trade partition; keep curve objects immutable and shared.</p>')}
+<h3>Coding prompts</h3>
+${qa('Write a yield-to-maturity solver.', `<pre class="code">def price(c, m, n, y, face=100.0):
+    cf, df = face * c / m, 1.0 / (1.0 + y / m)
+    return sum(cf * df**k for k in range(1, n + 1)) + face * df**n
+
+def dprice(c, m, n, y, face=100.0):
+    cf, base = face * c / m, 1.0 + y / m
+    s = sum(-k / m * cf * base**(-k - 1) for k in range(1, n + 1))
+    return s - n / m * face * base**(-n - 1)
+
+def ytm(c, m, n, p, lo=-0.99, hi=1.0, tol=1e-12):
+    y = c  # good start for near-par bonds
+    for _ in range(50):
+        f = price(c, m, n, y) - p
+        if abs(f) &lt; tol: return y
+        step = f / dprice(c, m, n, y)
+        y_new = y - step
+        if not (lo &lt; y_new &lt; hi):       # fall back to bisection
+            y_new = 0.5 * (lo + hi)
+        if price(c, m, n, y_new) &gt; p: lo = y_new
+        else: hi = y_new
+        y = y_new
+    return y</pre><p>Talking points: monotone decreasing price means the bracket update is valid; Newton converges quadratically near the root; tolerance on price, not yield; complexity O(n) per iteration.</p>`)}
+${qa('Bootstrap discount factors from annual par swap rates (consecutive tenors).', `<pre class="code">def bootstrap(par_rates):           # par_rates[i] is the (i+1)y rate
+    dfs, annuity = [], 0.0
+    for s in par_rates:
+        d = (1.0 - s * annuity) / (1.0 + s)
+        dfs.append(d)
+        annuity += d
+    return dfs</pre><p>Follow-ups to expect: non-consecutive tenors (root-solve with interpolation), different day counts (replace 1 with tau_i), separate discount and projection curves (float leg is no longer 1 - D(n)), and how you would test it (reprice every input).</p>`)}
+${qa('Implement Bachelier and invert it for implied normal vol.', `<pre class="code">from math import sqrt, exp, pi, erf
+N = lambda x: 0.5 * (1 + erf(x / sqrt(2)))
+n = lambda x: exp(-0.5 * x * x) / sqrt(2 * pi)
+
+def bachelier(F, K, T, vol, payer=True):
+    s = vol * sqrt(T); d = (F - K) / s
+    return (F - K) * N(d) + s * n(d) if payer else (K - F) * N(-d) + s * n(d)
+
+def implied_normal(F, K, T, price, payer=True):
+    lo, hi = 1e-8, 0.1
+    for _ in range(100):               # price is increasing in vol
+        mid = 0.5 * (lo + hi)
+        if bachelier(F, K, T, mid, payer) &gt; price: hi = mid
+        else: lo = mid
+    return 0.5 * (lo + hi)</pre><p>Vega per unit annuity is sqrt(T) n(d), so Newton also works, but vega is tiny far from the money, so keep the bracket as a fallback.</p>`)}
+`,
+    quiz: [
+      { type: 'mc', q: 'Quarterly FRN, just after reset, 5 years to maturity. Interest rate duration is about:', opts: ['5 years', '0.25 years', '2.5 years', 'Zero'], a: 1, explain: 'It reprices to par at the next reset, so it behaves like a 3-month zero.' },
+      { type: 'mc', q: 'You are long a 10y Treasury future. The CTD switches from a short-duration bond to a long-duration bond as yields rise. Your DV01:', opts: ['Falls', 'Rises', 'Unchanged', 'Changes sign'], a: 1, explain: 'Futures DV01 tracks the CTD\'s, so a longer CTD means more DV01 per contract.' },
+      { type: 'mc', q: 'In the YTM solver above, why keep a bracket alongside Newton?', opts: ['To get more decimals', 'Guarding against steps outside the valid domain or slow convergence for odd inputs', 'Because price is not monotone in yield', 'To avoid computing a derivative'], a: 1, explain: 'Same answer as in Module 1. Monotonicity is what makes the bracket valid.' },
+      { type: 'mc', q: 'Risk moved between buckets overnight on an unchanged book and flat market. A likely benign cause:', opts: ['Roll-down: cash flows aged across bucket boundaries', 'A day count bug', 'Vol changed', 'Accrued interest'], a: 0, explain: 'With time passing, a 5.01y cash flow becomes a 4.99y one and its risk shifts toward the 3y-5y pillars.' }
+    ]
+  });
+
+  // ---------------- Exam ----------------
+  const EXAM = [
+    { type: 'num', q: 'Clean price of a 5% semiannual 10y bond at a 6% yield, on a coupon date?', a: L.cleanFromYield(0.05, 2, 10, 0.06), tol: 0.005, explain: `${n(L.cleanFromYield(0.05, 2, 10, 0.06), 4)}.` },
+    { type: 'num', q: 'Modified duration of a 30y zero at a 4.5% semiannual yield?', a: z30.mod, tol: 0.01, explain: `30 / 1.0225 = ${n(z30.mod, 3)}.` },
+    { type: 'mc', q: 'Under 30E/360, the day count from 2026-03-31 to 2026-04-30 is:', opts: ['29', '30', '31', '0'], a: 1, explain: 'Both days cap at 30: 30 x 1 + (30 - 30) = 30.' },
+    { type: 'num', q: 'Par rates 1y 3.0%, 2y 3.5% (annual). D(2)? (6 decimals)', a: (1 - 0.035 / 1.03) / 1.035, tol: 0.000002, explain: `(1 - 0.035/1.03)/1.035 = ${n((1 - 0.035 / 1.03) / 1.035, 6)}.` },
+    { type: 'mc', q: 'Linear interpolation on zero rates tends to produce:', opts: ['Flat forwards', 'Saw-tooth or jumpy forwards, worst at kinks', 'Negative discount factors', 'Non-local risk across the whole curve'], a: 1, explain: 'f = z + t z\', and z\' jumps at each pillar, scaled by t.' },
+    { type: 'num', q: '$25mm 7y payer swap, annuity 6.1, par 4.10%, fixed 4.30%. PV in $?', a: 25e6 * 6.1 * (0.041 - 0.043), tol: 50, unit: '$', explain: 'N A (S - K) = 25mm x 6.1 x (-0.0020) = -$305,000.' },
+    { type: 'num', q: 'Approximate PV01 of that swap in $ per bp?', a: 25e6 * 6.1 * 1e-4, tol: 50, unit: '$', explain: 'N x A x 1bp = $15,250.' },
+    { type: 'num', q: 'ATM 1y payer swaption, normal vol 120bp, annuity 7.5, $10mm. Premium in $?', a: L.bachelier(0.04, 0.04, 1, 0.012) * 7.5 * 1e7, tol: 200, unit: '$', explain: `0.012 / sqrt(2 pi) x 7.5 x 10mm = $${n(L.bachelier(0.04, 0.04, 1, 0.012) * 7.5 * 1e7, 0)}.` },
+    { type: 'mc', q: 'Which quantity is model-independent for swaptions?', opts: ['Payer price', 'Black vol', 'Payer minus receiver at the same strike', 'Vega'], a: 2, explain: 'Parity: N A (F - K).' },
+    { type: 'mc', q: 'For a callable bond, which spread falls as the vol assumption rises?', opts: ['Z-spread', 'OAS', 'G-spread', 'I-spread'], a: 1, explain: 'Only OAS uses the vol; higher vol raises option cost and lowers OAS.' },
+    { type: 'mc', q: 'Effective duration rather than modified duration is required for:', opts: ['A Treasury STRIP', 'A callable corporate', 'A 2y note', 'A T-bill'], a: 1, explain: 'Cash flows depend on rates, so only a model-based bump works.' },
+    { type: 'mc', q: 'Bucketed par risk and key-rate (zero) risk of the same bond differ because:', opts: ['One is wrong', 'They express the same sensitivity in different coordinates, linked by the curve Jacobian', 'Par risk ignores coupons', 'Key rates include convexity'], a: 1, explain: 'dPV/dq = dPV/dz x dz/dq.' },
+    { type: 'num', q: 'Curve with 30 quotes. How many curve builds does central-difference bucketed risk need, including the base?', a: 61, tol: 0, explain: '2 x 30 + 1.' },
+    { type: 'mc', q: 'A DV01-neutral 2s10s steepener (receive 2y, pay 10y) makes money when:', opts: ['All rates rise in parallel', 'The 10y rises relative to the 2y', 'The 2y rises relative to the 10y', 'Vol rises'], a: 1, explain: 'Receiving 2y gains if 2y rates fall; paying 10y gains if 10y rates rise. Either is a steeper curve.' },
+    { type: 'mc', q: 'With USD SOFR swaps projecting and discounting on the SOFR curve, the formula float leg = D(T0) - D(Tn) is:', opts: ['Wrong for SOFR', 'Valid, ignoring payment lag and any spread', 'Valid only for LIBOR', 'Valid only for 1y swaps'], a: 1, explain: 'Compounded-in-arrears coupons telescope on the same curve.' }
+  ];
+
+  // ---------------- Reference ----------------
+  const REF = `
+<h3>Formula sheet</h3>
+<div class="tbl-wrap"><table class="tbl"><tbody>
+<tr><td>Bond price</td><td>P = &Sigma; CF<sub>k</sub> / (1 + y/m)<sup>m t<sub>k</sub></sup>; clean = dirty - AI</td></tr>
+<tr><td>Accrued</td><td>AI = (c/m) x 100 x (days elapsed / days in period) under ICMA</td></tr>
+<tr><td>Durations</td><td>D<sub>Mac</sub> = &Sigma; t PV / P; D<sub>mod</sub> = D<sub>Mac</sub>/(1 + y/m); DV01 = D<sub>mod</sub> P x 1bp</td></tr>
+<tr><td>Price change</td><td>&Delta;P/P &asymp; -D<sub>mod</sub>&Delta;y + &frac12;C(&Delta;y)<sup>2</sup></td></tr>
+<tr><td>Zero / forward</td><td>D = e<sup>-zt</sup>; f(t<sub>1</sub>,t<sub>2</sub>) = (D<sub>1</sub>/D<sub>2</sub> - 1)/(t<sub>2</sub> - t<sub>1</sub>); f<sub>inst</sub> = z + t z'</td></tr>
+<tr><td>Bootstrap</td><td>D(n) = (1 - S<sub>n</sub> &Sigma;<sub>i&lt;n</sub> &tau;<sub>i</sub>D(i)) / (1 + S<sub>n</sub>&tau;<sub>n</sub>)</td></tr>
+<tr><td>Swap</td><td>A = &Sigma; &tau;<sub>i</sub>D<sub>i</sub>; S = (D(T<sub>0</sub>) - D(T<sub>n</sub>))/A; PV<sub>payer</sub> = N A (S - K); PV01 &asymp; N A 1bp</td></tr>
+<tr><td>Black</td><td>N A [F N(d<sub>1</sub>) - K N(d<sub>2</sub>)], d<sub>1,2</sub> = [ln(F/K) &plusmn; &frac12;&sigma;<sup>2</sup>T]/(&sigma;&radic;T)</td></tr>
+<tr><td>Bachelier</td><td>N A [(F-K)N(d) + &sigma;<sub>N</sub>&radic;T n(d)], d = (F-K)/(&sigma;<sub>N</sub>&radic;T); ATM &asymp; 0.4 N A &sigma;<sub>N</sub>&radic;T</td></tr>
+<tr><td>Vol conversion</td><td>&sigma;<sub>B</sub> &asymp; &sigma;<sub>N</sub>/F near the money</td></tr>
+<tr><td>Z-spread</td><td>&Sigma; CF<sub>k</sub> D(t<sub>k</sub>) e<sup>-s t<sub>k</sub></sup> = dirty price</td></tr>
+<tr><td>Futures</td><td>Invoice = F x CF + AI; gross basis = P - F x CF; implied repo = (F CF + income - P)/P x 360/days</td></tr>
+<tr><td>Risk transform</td><td>&part;PV/&part;q = (&part;PV/&part;z)(&part;z/&part;q)</td></tr>
+</tbody></table></div>
+<h3>Reference values used in this course</h3>
+<div class="tbl-wrap"><table class="tbl"><tbody>
+<tr><td>5% 10y s.a. at 6%</td><td>${n(L.cleanFromYield(0.05, 2, 10, 0.06), 4)}</td></tr>
+<tr><td>5% 10y s.a. at par</td><td>Mac ${n(par10.mac, 3)}, mod ${n(par10.mod, 3)}, convexity ${n(par10.conv, 2)}, DV01 ${n(par10.dv01, 4)} / 100</td></tr>
+<tr><td>30y zero at 4.5% s.a.</td><td>price ${n(z30.dirty, 3)}, mod ${n(z30.mod, 3)}, convexity ${n(z30.conv, 1)}</td></tr>
+<tr><td>ATM Bachelier factor</td><td>1/&radic;(2&pi;) = 0.398942</td></tr>
+<tr><td>Worked example (Module 9)</td><td>D = ${we.c.d.slice(1).map(x => n(x, 6)).join(', ')}; price ${n(we.pv, 4)}; yield ${n(we.ytm * 100, 4)}%; Z at 101.50 = ${n(we.z * 1e4, 2)}bp</td></tr>
+</tbody></table></div>
+<h3>Glossary</h3>
+<dl class="gloss">
+<dt>Annuity (PVBP)</dt><dd>PV of 1bp-per-year on a swap's fixed schedule, divided by 1bp. The numeraire for swaptions.</dd>
+<dt>Bootstrapping</dt><dd>Solving curve pillars one at a time in maturity order so each input instrument reprices.</dd>
+<dt>Bucketed risk</dt><dd>Sensitivity to each curve input quote, found by bumping the quote and rebuilding.</dd>
+<dt>Carry and roll-down</dt><dd>P&amp;L from holding a position with an unchanged curve: coupon income minus funding, plus the price change as the bond ages along a sloped curve.</dd>
+<dt>CTD</dt><dd>Cheapest-to-deliver bond into a futures contract; highest implied repo.</dd>
+<dt>CSA</dt><dd>Credit Support Annex; sets collateral terms and so the discount curve for a derivative.</dd>
+<dt>Effective duration</dt><dd>Duration from bumping the curve and repricing with the full model, for instruments with rate-dependent cash flows.</dd>
+<dt>Jacobian (curve)</dt><dd>Matrix of zero-rate (or DF) sensitivities to input quotes, used to change risk coordinates.</dd>
+<dt>Key-rate duration</dt><dd>Sensitivity to a localised (tent) bump of the zero curve at one tenor.</dd>
+<dt>Normal (bp) vol</dt><dd>Volatility of rate changes in absolute terms, used by Bachelier.</dd>
+<dt>OAS</dt><dd>Spread over model short rates that reprices a bond including embedded options.</dd>
+<dt>OIS</dt><dd>Overnight index swap: fixed against compounded overnight rate. Defines the discount curve for collateralised trades.</dd>
+<dt>SABR</dt><dd>Stochastic vol model (alpha, beta, rho, nu) used to interpolate swaption and cap smiles.</dd>
+<dt>Z-spread</dt><dd>Constant spread over the zero curve that reprices a bond's fixed cash flows.</dd>
+</dl>`;
+
+  window.COURSE = { modules: M, exam: EXAM, reference: REF };
+})();
+
+</script>
+<script>
+/* Router, syllabus rail, progress and quiz engine. */
+(function () {
+  const C = window.COURSE;
+  const KEY = 'fi-refresher-v1';
+  let state = { done: {} };
+  try { const raw = localStorage.getItem(KEY); if (raw) state = Object.assign(state, JSON.parse(raw)); } catch (e) { /* storage unavailable */ }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* ignore */ } };
+
+  const routes = C.modules.map(m => ({ id: m.id, label: m.short, title: m.title, mins: m.mins, quiz: m.quiz, body: m.body }))
+    .concat([{ id: 'exam', label: 'Final exam', title: 'Final exam', mins: 30, quiz: C.exam, body: '<p>Fifteen mixed questions across all modules. Numeric answers accept small rounding differences.</p>' },
+      { id: 'reference', label: 'Formula sheet', title: 'Formula sheet, reference values and glossary', mins: 0, quiz: [], body: C.reference }]);
+
+  const $ = s => document.querySelector(s);
+  const rail = $('#rail-list'), main = $('#main'), bar = $('#prog-bar'), progTxt = $('#prog-txt');
+
+  function qid(r, i) { return r.id + ':' + i; }
+  function routeDone(r) { return r.quiz.length > 0 && r.quiz.every((_, i) => state.done[qid(r, i)]); }
+
+  function renderRail(active) {
+    rail.innerHTML = '';
+    routes.forEach((r, idx) => {
+      const li = document.createElement('li');
+      const a = document.createElement('a');
+      a.href = '#' + r.id;
+      a.className = (r.id === active ? 'on ' : '') + (routeDone(r) ? 'done' : '');
+      const num = r.id.startsWith('m') ? r.id.slice(1) : (r.id === 'exam' ? 'E' : 'R');
+      a.innerHTML = `<span class="rn">${num}</span><span class="rl">${r.label}</span><span class="rt" aria-label="${routeDone(r) ? 'complete' : ''}">${routeDone(r) ? '&#10003;' : ''}</span>`;
+      if (r.id === active) a.setAttribute('aria-current', 'page');
+      li.appendChild(a); rail.appendChild(li);
+    });
+    const total = routes.reduce((s, r) => s + r.quiz.length, 0);
+    const done = routes.reduce((s, r) => s + r.quiz.filter((_, i) => state.done[qid(r, i)]).length, 0);
+    bar.style.width = (100 * done / total).toFixed(1) + '%';
+    progTxt.textContent = `${done} of ${total} questions`;
+  }
+
+  function fmtAns(q) {
+    const a = typeof q.a === 'function' ? q.a() : q.a;
+    if (q.type !== 'num') return q.opts[a];
+    const abs = Math.abs(a), d = q.tol === 0 ? 0 : abs >= 1000 ? 0 : abs >= 10 ? 3 : abs >= 1 ? 4 : 6;
+    return a.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }) + (q.unit ? ' ' + q.unit : '');
+  }
+
+  function quizCard(r, q, i) {
+    const id = qid(r, i);
+    const card = document.createElement('div');
+    card.className = 'q' + (state.done[id] ? ' answered' : '');
+    card.innerHTML = `<div class="q-head"><span class="q-n">Q${i + 1}</span><p class="q-text">${q.q}</p></div>`;
+    const body = document.createElement('div'); body.className = 'q-body';
+    const fb = document.createElement('div'); fb.className = 'fb'; fb.setAttribute('aria-live', 'polite');
+    const actions = document.createElement('div'); actions.className = 'q-actions';
+    const check = document.createElement('button'); check.type = 'button'; check.className = 'btn'; check.textContent = 'Check';
+    const reveal = document.createElement('button'); reveal.type = 'button'; reveal.className = 'btn ghost'; reveal.textContent = 'Show the answer'; reveal.hidden = true;
+    let get;
+    if (q.type === 'num') {
+      const inp = document.createElement('input'); inp.type = 'text'; inp.inputMode = 'decimal'; inp.id = 'q-' + id.replace(':', '-'); inp.setAttribute('aria-label', 'Your answer');
+      inp.placeholder = 'Your answer' + (q.unit ? ' (' + q.unit + ')' : '');
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') check.click(); });
+      const wrap = document.createElement('div'); wrap.className = 'q-num'; wrap.appendChild(inp);
+      if (q.unit) { const u = document.createElement('span'); u.className = 'unit'; u.textContent = q.unit; wrap.appendChild(u); }
+      body.appendChild(wrap);
+      get = () => { const v = parseFloat(inp.value.replace(/[,$\s%]/g, '')); return isFinite(v) ? v : null; };
+    } else {
+      const ol = document.createElement('div'); ol.className = 'opts'; ol.setAttribute('role', 'radiogroup');
+      q.opts.forEach((o, k) => {
+        const lab = document.createElement('label'); lab.className = 'opt';
+        lab.innerHTML = `<input type="radio" name="r-${id}" value="${k}" id="o-${id.replace(':', '-')}-${k}"><span>${o}</span>`;
+        ol.appendChild(lab);
+      });
+      body.appendChild(ol);
+      get = () => { const c = ol.querySelector('input:checked'); return c ? +c.value : null; };
+    }
+    const correctOf = () => (typeof q.a === 'function' ? q.a() : q.a);
+    const finish = (good, shown) => {
+      state.done[id] = true; save(); card.classList.add('answered');
+      fb.className = 'fb ' + (good ? 'ok' : 'shown');
+      fb.innerHTML = `<b>${good ? 'Correct.' : 'Answer: ' + fmtAns(q) + '.'}</b> ${q.explain}`;
+      reveal.hidden = true; renderRail(currentId());
+    };
+    check.addEventListener('click', () => {
+      const v = get();
+      if (v === null) { fb.className = 'fb warn'; fb.textContent = q.type === 'num' ? 'Enter a number first.' : 'Pick an option first.'; return; }
+      const a = correctOf();
+      const good = q.type === 'num' ? Math.abs(v - a) <= Math.max(q.tol, 1e-12) + 1e-9 * Math.abs(a) : v === a;
+      if (good) finish(true);
+      else { fb.className = 'fb bad'; fb.textContent = 'Not quite. Try again, or show the answer.'; reveal.hidden = false; }
+    });
+    reveal.addEventListener('click', () => finish(false, true));
+    actions.append(check, reveal);
+    card.append(body, actions, fb);
+    if (state.done[id]) { fb.className = 'fb shown'; fb.innerHTML = `<b>Answer: ${fmtAns(q)}.</b> ${q.explain}`; }
+    return card;
+  }
+
+  function currentId() { const h = location.hash.replace('#', ''); return routes.some(r => r.id === h) ? h : 'm0'; }
+
+  function render() {
+    const id = currentId(), idx = routes.findIndex(r => r.id === id), r = routes[idx];
+    main.innerHTML = '';
+    const head = document.createElement('header'); head.className = 'mod-head';
+    const eyebrow = r.id.startsWith('m') ? `Module ${r.id.slice(1)}` : r.id === 'exam' ? 'Assessment' : 'Reference';
+    head.innerHTML = `<p class="eyebrow">${eyebrow}${r.mins ? ` &middot; about ${r.mins} min` : ''}${r.quiz.length ? ` &middot; ${r.quiz.length} questions` : ''}</p><h2>${r.title}</h2>`;
+    main.appendChild(head);
+    const art = document.createElement('article'); art.className = 'prose'; art.innerHTML = r.body; main.appendChild(art);
+    if (r.quiz.length) {
+      const sec = document.createElement('section'); sec.className = 'quiz';
+      sec.innerHTML = `<h3>${r.id === 'exam' ? 'Questions' : r.id === 'm9' ? 'Your working' : 'Check yourself'}</h3>`;
+      r.quiz.forEach((q, i) => sec.appendChild(quizCard(r, q, i)));
+      main.appendChild(sec);
+    }
+    const nav = document.createElement('nav'); nav.className = 'pager'; nav.setAttribute('aria-label', 'Module navigation');
+    if (idx > 0) nav.innerHTML += `<a class="prev" href="#${routes[idx - 1].id}"><small>Previous</small>${routes[idx - 1].label}</a>`; else nav.innerHTML += '<span></span>';
+    if (idx < routes.length - 1) nav.innerHTML += `<a class="next" href="#${routes[idx + 1].id}"><small>Next</small>${routes[idx + 1].label}</a>`;
+    main.appendChild(nav);
+    window.mountWidgets(main);
+    renderRail(id);
+    document.body.classList.remove('menu-open');
+    window.scrollTo(0, 0);
+  }
+
+  // reset progress with a press-twice confirmation
+  const reset = $('#reset');
+  let armed = null;
+  reset.addEventListener('click', () => {
+    if (!armed) { reset.textContent = 'Press again to reset'; reset.classList.add('armed'); armed = setTimeout(() => { reset.textContent = 'Reset progress'; reset.classList.remove('armed'); armed = null; }, 3000); return; }
+    clearTimeout(armed); armed = null; state.done = {}; save(); reset.textContent = 'Reset progress'; reset.classList.remove('armed'); render(); toast('Progress cleared');
+  });
+  function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; setTimeout(() => { t.hidden = true; }, 2200); }
+
+  // theme toggle
+  const themeBtn = $('#theme');
+  const applyTheme = t => { if (t) document.documentElement.setAttribute('data-theme', t); else document.documentElement.removeAttribute('data-theme'); };
+  try { applyTheme(localStorage.getItem(KEY + '-theme')); } catch (e) { /* ignore */ }
+  themeBtn.addEventListener('click', () => {
+    const cur = document.documentElement.getAttribute('data-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const next = cur === 'dark' ? 'light' : 'dark'; applyTheme(next);
+    try { localStorage.setItem(KEY + '-theme', next); } catch (e) { /* ignore */ }
+  });
+  $('#menu').addEventListener('click', () => document.body.classList.toggle('menu-open'));
+  $('#scrim').addEventListener('click', () => document.body.classList.remove('menu-open'));
+
+  window.addEventListener('hashchange', render);
+  render();
+})();
+
+</script>
+
+
+</body></html>
