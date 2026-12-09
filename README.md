@@ -23,5 +23,5 @@ repo root with `python3 -m http.server`.
 
 - Pages source: **Deploy from a branch**, `main`, `/ (root)`.
 - `CNAME` holds the custom domain. DNS needs a CNAME record:
-  `course` → `isaacbfsanders.github.io`.
+  `course` → `isaacsanders.github.io`.
 - `.nojekyll` turns off Jekyll processing so files are served as-is.
