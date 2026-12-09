@@ -1,7 +1,7 @@
 # Courses
 
 Self-paced interactive courses, served with GitHub Pages at
-<https://course.isaacbfsanders.com>.
+<https://courses.isaacbfsanders.com>.
 
 | Path | Course |
 | --- | --- |
@@ -23,5 +23,5 @@ repo root with `python3 -m http.server`.
 
 - Pages source: **Deploy from a branch**, `main`, `/ (root)`.
 - `CNAME` holds the custom domain. DNS needs a CNAME record:
-  `course` → `isaacsanders.github.io`.
+  `courses` → `isaacsanders.github.io`.
 - `.nojekyll` turns off Jekyll processing so files are served as-is.
